@@ -1,0 +1,115 @@
+import React, {useState} from 'react';
+import {View, StyleSheet, KeyboardAvoidingView, Platform, TouchableOpacity} from 'react-native';
+import {Card} from '../components/Card';
+import {Input} from '../components/Input';
+import {Button} from '../components/Button';
+import {Text} from '../components/Text';
+import {useTheme} from '../theme/ThemeProvider';
+import {ForgotPasswordScreen} from './ForgotPasswordScreen';
+
+interface LoginScreenProps {
+  onLoginSuccess?: () => void;
+}
+
+export const LoginScreen = ({onLoginSuccess}: LoginScreenProps) => {
+  const {theme, toggleTheme, colors} = useTheme();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [showForgot, setShowForgot] = useState(false);
+
+  const onLogin = () => {
+    setLoading(true);
+    setTimeout(() => {
+      setLoading(false);
+      if (!email || !password) {
+        setError('Please enter email and password');
+      } else {
+        setError('');
+        if (onLoginSuccess) onLoginSuccess();
+      }
+    }, 1000);
+  };
+
+  if (showForgot) {
+    return <ForgotPasswordScreen onBack={() => setShowForgot(false)} />;
+  }
+
+  return (
+    <KeyboardAvoidingView
+      style={[styles.container, {backgroundColor: colors.background}]}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <View style={styles.themeSwitchRow}>
+        <TouchableOpacity onPress={toggleTheme} style={styles.themeSwitchBtn}>
+          <Text variant="caption" style={{color: colors.primary}}>
+            Switch to {theme === 'light' ? 'Dark' : 'Light'} Theme
+          </Text>
+        </TouchableOpacity>
+      </View>
+      <Card style={styles.card}>
+        <Text variant="heading" style={styles.title}>Sign In</Text>
+        <Input
+          label="Email"
+          value={email}
+          onChangeText={setEmail}
+          placeholder="Enter your email"
+          error={error && !email ? error : ''}
+          style={styles.input}
+        />
+        <Input
+          label="Password"
+          value={password}
+          onChangeText={setPassword}
+          placeholder="Enter your password"
+          secureTextEntry
+          error={error && !password ? error : ''}
+          style={styles.input}
+        />
+        <TouchableOpacity style={styles.forgotBtn} onPress={() => setShowForgot(true)}>
+          <Text variant="caption" style={{color: colors.primary}}>Forgot Password?</Text>
+        </TouchableOpacity>
+        <Button
+          title={loading ? 'Signing In...' : 'Sign In'}
+          onPress={onLogin}
+          fullWidth
+          loading={loading}
+        />
+      </Card>
+    </KeyboardAvoidingView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 15,
+  },
+  card: {
+    maxWidth: 400,
+    alignSelf: 'center',
+    width: '100%',
+    marginHorizontal: 8,
+  },
+  title: {
+    textAlign: 'center',
+    marginBottom: 18,
+  },
+  input: {
+    marginBottom: 10,
+  },
+  forgotBtn: {
+    alignSelf: 'flex-end',
+    marginBottom: 8,
+  },
+  themeSwitchRow: {
+    alignItems: 'flex-end',
+    marginBottom: 18,
+    marginRight: 8,
+  },
+  themeSwitchBtn: {
+    padding: 4,
+  },
+});

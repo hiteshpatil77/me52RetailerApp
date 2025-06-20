@@ -5,17 +5,27 @@
  * @format
  */
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
+import React, {useState} from 'react';
+import {StatusBar, StyleSheet, useColorScheme, View} from 'react-native';
+import {ThemeProvider} from './src/theme/ThemeProvider';
+import {LoginScreen} from './src/screens/LoginScreen';
+import {AdminDashboardScreen} from './src/screens/AdminDashboardScreen';
 
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <NewAppScreen templateFileName="App.tsx" />
-    </View>
+    <ThemeProvider>
+      <View style={styles.container}>
+        <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
+        {isLoggedIn ? (
+          <AdminDashboardScreen />
+        ) : (
+          <LoginScreen onLoginSuccess={() => setIsLoggedIn(true)} />
+        )}
+      </View>
+    </ThemeProvider>
   );
 }
 
