@@ -1,0 +1,84 @@
+import React from 'react';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { Card } from './Card';
+import { Text } from './Text';
+import { useTheme } from '../theme/ThemeProvider';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+
+interface FaqSupportCardProps {
+  onFaq: () => void;
+  onSupport: () => void;
+}
+
+export const FaqSupportCard = ({ onFaq, onSupport }: FaqSupportCardProps) => {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.wrapper}>
+      <Card style={styles.card}>
+        <View style={styles.iconRow}>
+          <Icon name="headset" size={36} color={colors.primary} style={styles.icon} />
+        </View>
+        <View style={styles.actionsRow}>
+          <TouchableOpacity onPress={onFaq} style={styles.actionBtn} activeOpacity={0.7}>
+            <Text variant="body" style={[styles.actionText, { color: colors.primary }]}>FAQ</Text>
+          </TouchableOpacity>
+          <View style={styles.verticalDivider} />
+          <TouchableOpacity onPress={onSupport} style={styles.actionBtn} activeOpacity={0.7}>
+            <Text variant="body" style={[styles.actionText, { color: colors.primary }]}>Support</Text>
+          </TouchableOpacity>
+        </View>
+      </Card>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  wrapper: {
+    alignItems: 'center',
+    marginTop: 8,
+    marginBottom: 12,
+    paddingHorizontal: 16,
+  },
+  card: {
+    width: '100%',
+    maxWidth: 420,
+    padding: 18,
+    borderRadius: 20,
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 2,
+    alignItems: 'center',
+  },
+  iconRow: {
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  icon: {
+    marginBottom: 2,
+  },
+  actionsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    width: '100%',
+    marginTop: 2,
+  },
+  actionBtn: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 8,
+  },
+  actionText: {
+    fontWeight: '700',
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  verticalDivider: {
+    width: 1,
+    height: 28,
+    marginHorizontal: 8,
+    alignSelf: 'center',
+    backgroundColor: '#FFA000',
+    opacity: 0.6,
+  },
+});

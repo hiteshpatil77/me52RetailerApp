@@ -13,8 +13,8 @@ interface LoginScreenProps {
 
 export const LoginScreen = ({onLoginSuccess}: LoginScreenProps) => {
   const {theme, toggleTheme, colors} = useTheme();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState(__DEV__ ? 'kalpesh@gmail.com' : '');
+  const [password, setPassword] = useState(__DEV__ ? 'Test@123' : '');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showForgot, setShowForgot] = useState(false);

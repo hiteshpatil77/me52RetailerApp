@@ -1,217 +1,204 @@
 import React, {useState} from 'react';
-import {View, StyleSheet, ScrollView, TouchableOpacity} from 'react-native';
+import {View, StyleSheet, TouchableOpacity, Animated, Dimensions, Image, ScrollView} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
 import {useTheme} from '../theme/ThemeProvider';
-import {Card} from '../components/Card';
 import {Text} from '../components/Text';
-import {Button} from '../components/Button';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import {useNavigation, NavigationProp} from '@react-navigation/native';
 
-const USER_NAME = 'Admin';
+import {ProfileIcon} from '../components/ProfileIcon';
+import {ImageSlider} from '../components/ImageSlider';
+import {UserInfoCard} from '../components/UserInfoCard';
+import {KeyInfoCard} from '../components/KeyInfoCard';
+import {NotificationInfoCard} from '../components/NotificationInfoCard';
+import {FaqSupportCard} from '../components/FaqSupportCard';
+import { SCREENS } from '../navigation/AppNavigator';
 
-const statsData = [
-  {title: 'Total Users', value: 7850, color: 'primary'},
-  {title: 'Active', value: 900, color: 'accent'},
-  {title: 'Inactive', value: 700, color: 'border'},
-  {title: 'Blocked', value: 900, color: 'error'},
+const {width} = Dimensions.get('window');
+const DRAWER_WIDTH = width * 0.7;
+const MENU_ITEMS = [
+  {label: 'Profile', icon: 'account'},
+  {label: 'Settings', icon: 'cog'},
+  {label: 'List of Users', icon: 'account-group'},
 ];
 
-const keysData = [
-  {title: 'Used', value: 900},
-  {title: 'Unused', value: 900},
-  {title: 'Expired', value: 900},
-  {title: 'Total', value: 900},
-];
+const DISTRIBUTOR_NAME = 'Distributor Co.';
 
-const notificationsData = [
-  {title: 'Scheduled Marketing Notification', value: 900},
-  {title: 'Email Scheduled Notifications', value: 900},
-  {title: 'Upcoming Notifications', value: 900},
-];
-
-const tabs = ['FAQs', 'Support'];
-
-const StatsCard = ({title, value, color}: {title: string; value: number; color?: string}) => {
-  const {colors} = useTheme();
-  return (
-    <Card style={[styles.statsCard, {borderLeftWidth: 5, borderLeftColor: color ? colors[color] : colors.primary}]}> 
-      <Text variant="caption" style={styles.statsTitle}>{title}</Text>
-      <Text variant="heading">{value}</Text>
-    </Card>
-  );
-};
-
-const NotificationItem = ({title, value}: {title: string; value: number}) => {
-  const {colors} = useTheme();
-  return (
-    <Card style={styles.notificationCard}>
-      <Text variant="body">{title}</Text>
-      <Text variant="heading" style={{fontSize: 18, color: colors.primary}}>{value}</Text>
-    </Card>
-  );
-};
-
-const Tabs = ({active, setActive}: {active: number; setActive: (i: number) => void}) => {
-  const {colors, theme} = useTheme();
-  return (
-    <View style={styles.tabsRow}>
-      {tabs.map((tab, i) => (
-        <TouchableOpacity
-          key={tab}
-          style={[styles.tabBtn, active === i && {borderBottomColor: colors.primary, borderBottomWidth: 3}]}
-          onPress={() => setActive(i)}
-        >
-          <Text variant="body" style={{color: active === i ? colors.primary : colors.text}}>{tab}</Text>
-        </TouchableOpacity>
-      ))}
-    </View>
-  );
+type RootDrawerParamList = {
+  AdminDashboard: undefined;
+  FAQ: undefined;
+  Support: undefined;
 };
 
 export const AdminDashboardScreen = () => {
-  const {colors, theme} = useTheme();
-  const [tab, setTab] = useState(0);
+  const {colors} = useTheme();
+  const navigation = useNavigation<NavigationProp<RootDrawerParamList>>();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawerAnim = useState(new Animated.Value(-DRAWER_WIDTH))[0];
+
+  const openDrawer = () => {
+    setDrawerOpen(true);
+    Animated.timing(drawerAnim, {
+      toValue: 0,
+      duration: 250,
+      useNativeDriver: false,
+    }).start();
+  };
+  const closeDrawer = () => {
+    Animated.timing(drawerAnim, {
+      toValue: -DRAWER_WIDTH,
+      duration: 250,
+      useNativeDriver: false,
+    }).start(() => setDrawerOpen(false));
+  };
 
   return (
-    <View style={[styles.container, {backgroundColor: colors.background}]}> 
-      {/* Header */}
-      <View style={[styles.header, {backgroundColor: colors.card}]}> 
-        <Text variant="heading" style={styles.appTitle}>Marketing APP KERNO</Text>
-        <View style={styles.headerRight}>
-          <Text variant="body" style={styles.greeting}>Welcome Back, {USER_NAME}</Text>
-          <TouchableOpacity style={styles.menuBtn}>
-            <Icon name="menu" size={28} color={colors.primary} />
-          </TouchableOpacity>
+    <SafeAreaView style={[styles.root, {backgroundColor: colors.background}]}> 
+      {/* Navigation Drawer */}
+      {drawerOpen && (
+        <TouchableOpacity style={styles.drawerOverlay} activeOpacity={1} onPress={closeDrawer} />
+      )}
+      <Animated.View style={[styles.drawer, {left: drawerAnim, backgroundColor: colors.card}]}> 
+        <View style={styles.drawerHeader}>
+          <Image source={require('../assets/habito_f.jpg')} style={styles.logo} />
+          <Text variant="heading" style={styles.distributor}>{DISTRIBUTOR_NAME}</Text>
+        </View>
+        <View style={styles.menuList}>
+          {MENU_ITEMS.map(item => (
+            <TouchableOpacity key={item.label} style={styles.menuItem}>
+              <Text variant="body">{item.label}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </Animated.View>
+      {/* Top Bar */}
+      <View style={[styles.topBar, {backgroundColor: colors.card}]}> 
+        <TouchableOpacity onPress={openDrawer} style={styles.hamburgerBtn}>
+          <View style={[styles.hamburgerLine, {backgroundColor: colors.primary}]} />
+          <View style={[styles.hamburgerLine, {backgroundColor: colors.primary}]} />
+          <View style={[styles.hamburgerLine, {backgroundColor: colors.primary}]} />
+        </TouchableOpacity>
+        <View style={styles.centerTitle}>
+          <Text variant="heading" style={styles.appTitle}>Mk52 App</Text>
+        </View>
+        <View style={styles.profileIconWrap}>
+          <ProfileIcon size={40} />
         </View>
       </View>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Dashboard Summary */}
-        <View style={styles.statsRow}>
-          {statsData.map((s, i) => (
-            <StatsCard key={s.title} title={s.title} value={s.value} color={s.color} />
-          ))}
-        </View>
-        <Button title="+ Add User" onPress={() => {}} fullWidth style={styles.addUserBtn} />
-        {/* Keys Section */}
-        <Text variant="heading" style={styles.sectionTitle}>Keys</Text>
-        <View style={styles.keysRow}>
-          {keysData.map(k => (
-            <StatsCard key={k.title} title={k.title} value={k.value} />
-          ))}
-        </View>
-        {/* Notifications Section */}
-        <Text variant="heading" style={styles.sectionTitle}>Notifications</Text>
-        <View style={styles.notificationsRow}>
-          {notificationsData.map(n => (
-            <NotificationItem key={n.title} title={n.title} value={n.value} />
-          ))}
-        </View>
-        {/* Tabs Section */}
-        <Tabs active={tab} setActive={setTab} />
-        <Card style={styles.tabContent}>
-          {tab === 0 ? (
-            <Text variant="body">FAQs content goes here...</Text>
-          ) : (
-            <Text variant="body">Support content goes here...</Text>
-          )}
-        </Card>
-        {/* Footer */}
-        <Text variant="caption" style={styles.footer}>© etgywrite 2025 | Reserved by mrsz</Text>
+      {/* Scrollable Content */}
+      <ScrollView contentContainerStyle={{paddingBottom: 32}} showsVerticalScrollIndicator={false}>
+        {/* Image Slider */}
+        <ImageSlider />
+        {/* User Info Section */}
+        <UserInfoCard
+          userName="ISRAIL"
+          totalAmount={123456}
+          stats={{active: 900, inactive: 700, blocked: 900}}
+          onUserList={() => {}}
+          onAddUser={() => {}}
+        />
+        {/* Key Info Section */}
+        <KeyInfoCard
+          totalAmount={50000}
+          stats={{ unused: 120, used: 80, expiral: 10 }}
+          onManageKey={() => { /* TODO: handle manage key */ }}
+          onOrderKey={() => { /* TODO: handle order key */ }}
+        />
+        {/* Notification Info Section */}
+        <NotificationInfoCard
+          totalAmount={25000}
+          stats={{ marketing: 5, emi: 3 }}
+          onManageNotification={() => { /* TODO: handle manage notification */ }}
+          onAddNotification={() => { /* TODO: handle add notification */ }}
+        />
+        {/* FAQ & Support Card */}
+        <FaqSupportCard
+          onFaq={() => navigation.navigate(SCREENS.FAQ)}
+          onSupport={() => navigation.navigate(SCREENS.Support)}
+        />
+        {/* ...other dashboard content can go here... */}
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {flex: 1},
-  header: {
+  root: {flex: 1},
+  topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 18,
+    paddingHorizontal: 12,
+    paddingVertical: 14,
     elevation: 2,
     borderBottomWidth: 1,
+  },
+  hamburgerBtn: {
+    padding: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  hamburgerLine: {
+    width: 28,
+    height: 3,
+    borderRadius: 2,
+    marginVertical: 2,
+  },
+  centerTitle: {
+    flex: 1,
+    alignItems: 'center',
   },
   appTitle: {
     fontSize: 22,
     fontWeight: 'bold',
     color: '#FFC107',
   },
-  headerRight: {
-    flexDirection: 'row',
+  profileIconWrap: {
+    marginLeft: 8,
+  },
+  drawer: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    width: DRAWER_WIDTH,
+    zIndex: 10,
+    elevation: 8,
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowOffset: {width: 2, height: 0},
+    shadowRadius: 8,
+  },
+  drawerOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: '#0006',
+    zIndex: 9,
+  },
+  drawerHeader: {
     alignItems: 'center',
+    paddingVertical: 24,
+    borderBottomWidth: 1,
+    borderColor: '#FFC10744',
   },
-  greeting: {
-    marginRight: 12,
-    fontSize: 16,
-  },
-  menuBtn: {
-    padding: 6,
-  },
-  scrollContent: {
-    padding: 12,
-    paddingBottom: 32,
-  },
-  statsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
+  logo: {
+    width: 80,
+    height: 80,
+    borderRadius: 18,
     marginBottom: 8,
+    backgroundColor: '#FFC10722',
   },
-  statsCard: {
-    flex: 1,
-    minWidth: 140,
-    margin: 4,
-    alignItems: 'center',
-    padding: 16,
-  },
-  statsTitle: {
-    marginBottom: 2,
-    fontWeight: '600',
-  },
-  addUserBtn: {
-    marginVertical: 10,
-  },
-  sectionTitle: {
-    marginTop: 18,
-    marginBottom: 6,
+  distributor: {
     fontSize: 18,
+    color: '#FFC107',
+    fontWeight: 'bold',
   },
-  keysRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    marginBottom: 8,
+  menuList: {
+    marginTop: 24,
   },
-  notificationsRow: {
-    flexDirection: 'column',
-    marginBottom: 8,
-  },
-  notificationCard: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginVertical: 4,
-    padding: 12,
-  },
-  tabsRow: {
-    flexDirection: 'row',
-    marginTop: 18,
-    marginBottom: 2,
-  },
-  tabBtn: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 10,
-  },
-  tabContent: {
-    marginTop: 8,
-    padding: 16,
-  },
-  footer: {
-    textAlign: 'center',
-    marginTop: 18,
-    marginBottom: 8,
-    color: '#757575',
+  menuItem: {
+    paddingVertical: 16,
+    paddingHorizontal: 24,
   },
 });
