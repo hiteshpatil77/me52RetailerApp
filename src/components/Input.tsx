@@ -11,7 +11,7 @@ type InputProps = {
   error?: string;
   secureTextEntry?: boolean;
   style?: ViewStyle;
-  keyboardType?: KeyboardTypeOptions
+  keyboardType?: string
 };
 
 export const Input = ({label, value, onChangeText, placeholder, error, secureTextEntry, style, keyboardType}: InputProps) => {
@@ -34,7 +34,7 @@ export const Input = ({label, value, onChangeText, placeholder, error, secureTex
             shadowColor: theme === 'dark' ? colors.primary : undefined,
           },
         ]}
-        keyboardType={keyboardType}
+        keyboardType={keyboardType && keyboardType === 'number' ? 'numeric': 'default'}
       />
       {error && <Text style={[styles.error, {color: colors.error}]}>{error}</Text>}
     </View>
@@ -57,5 +57,5 @@ const styles = StyleSheet.create({
   error: {
     marginTop: 2,
     fontSize: 13,
-  },
+  }
 });

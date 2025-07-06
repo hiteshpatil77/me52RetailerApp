@@ -1,0 +1,131 @@
+import { useRef, useState } from 'react';
+import { useTheme } from '../theme/ThemeProvider';
+import { StyleSheet, Text, TextInput, View, ViewStyle } from 'react-native';
+import CountryPicker, {
+  Country,
+  CountryCodeList,
+  getCallingCode,
+} from 'react-native-country-picker-modal';
+import PhoneInput from 'react-native-phone-number-input';
+
+interface PhoneumberProps {
+  label: string;
+  error?: string;
+  placeholder: string;
+  onChangeText: (text: string, key?: string) => void;
+  value: {
+    countryCode: any;
+    phoneNumber: string;
+  };
+  name?: {
+    countryCode?: string;
+    phoneNumber?: string;
+  };
+  style?: ViewStyle
+}
+
+export default function PhoneNumber({
+  label,
+  error,
+  onChangeText,
+  placeholder,
+  value,
+  name,
+  style
+}: PhoneumberProps) {
+  const phoneInputRef = useRef(null);
+  const { colors, theme } = useTheme();
+
+  const onCountryCodeChange = async (e: any, key?: string) => {
+    onChangeText(e.cca2, key);
+  };
+
+  return (
+    <View style={[style]}>
+      {label && (
+        <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
+      )}
+      <PhoneInput
+        ref={phoneInputRef}
+        placeholder={placeholder}
+        defaultValue={value.phoneNumber}
+        defaultCode={value.countryCode}
+        layout="first"
+        onChangeText={e => onChangeText(e, name?.phoneNumber)}
+        onChangeCountry={e => {
+          onCountryCodeChange(e, name?.countryCode);
+        }}
+        autoFocus
+        containerStyle={[
+          styles.containerStyle,
+          {
+            backgroundColor: theme == 'dark' ? '#232323' : '#FFF',
+            borderColor: error ? colors.error : colors.border,
+            shadowColor: theme === 'dark' ? colors.primary : undefined,
+          },
+        ]}
+        textContainerStyle={styles.textContainerStyle}
+        textInputStyle={styles.textInputStyle}
+        codeTextStyle={styles.codeTextStyle}
+        flagButtonStyle={styles.flagButtonStyle}
+      />
+      {error && (
+        <Text style={[styles.error, { color: colors.text }]}>{error}</Text>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    borderColor: '#ccc',
+    paddingBottom: 8,
+  },
+  callingCode: {
+    marginHorizontal: 8,
+    fontSize: 16,
+  },
+  label: {
+    marginBottom: 6,
+    fontWeight: '600',
+    fontSize: 15,
+  },
+  input: {
+    borderRadius: 10,
+    borderWidth: 1.5,
+    padding: 12,
+    fontSize: 16,
+    marginBottom: 2,
+    flex: 1,
+  },
+  error: {
+    marginTop: 2,
+    fontSize: 13,
+  },
+  containerStyle: {
+    borderWidth: 1.5,
+    borderRadius: 10,
+    width: '100%',
+    height: 55,
+  },
+  textContainerStyle: {
+    backgroundColor: 'transparent',
+    paddingVertical: 0,
+    borderTopRightRadius: 8,
+    borderBottomRightRadius: 8,
+  },
+  textInputStyle: {
+    fontSize: 16,
+    paddingVertical: 0,
+  },
+  codeTextStyle: {
+    fontSize: 14,
+  },
+  flagButtonStyle: {
+    width: 20,
+    justifyContent: 'center',
+  },
+});

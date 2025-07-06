@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, Alert, FlatList } from 'react-native';
 import { Card } from '../components/Card';
 import { Text } from '../components/Text';
 import { Input } from '../components/Input';
@@ -7,6 +7,7 @@ import { Button } from '../components/Button';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTheme } from '../theme/ThemeProvider';
 import Forms from '../components/Forms';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 const steps = [
   {
@@ -14,47 +15,135 @@ const steps = [
     label: 'Personal Information',
     icon: 'account-circle',
   },
-  {
-    key: 'device',
-    label: 'Device Information',
-    icon: 'cellphone',
-  },
-  {
-    key: 'loan',
-    label: 'Loan Details',
-    icon: 'credit-card',
-  },
-  {
-    key: 'verification',
-    label: 'Verification & Uploads',
-    icon: 'file-document',
-  },
+  // {
+  //   key: 'device',
+  //   label: 'Device Information',
+  //   icon: 'cellphone',
+  // },
+  // {
+  //   key: 'loan',
+  //   label: 'Loan Details',
+  //   icon: 'credit-card',
+  // },
+  // {
+  //   key: 'verification',
+  //   label: 'Verification & Uploads',
+  //   icon: 'file-document',
+  // },
 ];
 
 export const AddCustomerScreen = () => {
   const { colors } = useTheme();
   const [step, setStep] = useState(0);
   const [form, setForm] = useState({
-    // Step 1
     name: '',
-    phone: '',
-    dob: '',
-    // Step 2
-    deviceModel: '',
-    imei: '',
-    purchaseDate: '',
-    // Step 3
-    loanAmount: '',
-    tenure: '',
-    emi: '',
-    // Step 4
-    pan: '',
-    aadhar: '',
-    upload: '',
-    terms: false,
+    city: '',
+    pincode: '',
+    country: '',
+    state: '',
+    countryCode: 'IN',             // From dropdown (like "+91")
+    phoneNumber: '9769273771',
+    alternateCountryCode: '',    // From dropdown
+    alternateNumber: '',
+    modelNumber: '',
+    imei1: '',
+    imei2: '',
+    loanByCompany: '',           // From dropdown (dynamic)
+    loanCreatedDate: Math.floor(Date.now() / 1000),         // Format: YYYY-MM-DD
+    emiDate: Math.floor(Date.now() / 1000),                 // Format: YYYY-MM-DD
+    actualPrice: '',
+    prepaidPrice: '',
+    installmentType: '',         // From dropdown: Daily, Weekly, etc.
+    customerPhoto: null,         // URI or file object
+    idProof1Photo: null,         // URI or file object
+    idProof2Photo: null,         // URI or file object
+    termsAndConditions: false,   // checkbox
+    signature: null              // Base64 string from signature pad
   });
   const [errors, setErrors] = useState<any>({});
 
+  const formStructure = [
+    { "name": "name", "label": "Name", "type": "text", "key": "name", "required": true, },
+    { "name": "country", "label": "Country", "type": "countrySelection", "key": "country", "required": true },
+    // { "name": "state", "label": "State", "type": "text", "key": "state", "required": true },
+    // { "name": "city", "label": "City", "type": "text", "key": "city", "required": true },
+    { "name": "pincode", "label": "Pincode", "type": "number", "key": "pincode", "required": true },
+    // { "name": "countryCode", "label": "Country Code", "type": "text", "key": "countrycode" },
+    { "name": "phoneNumber", "label": "Phone Number", "type": "phonenumber", "key": "phonenumber", "required": true },
+    // { "name": "alternateCountryCode", "label": "Alternate Country Code", "type": "text", "key": "alternateCountryCode" },
+    { "name": "alternateNumber", "label": "Alternate Number", "type": "phonenumber", "key": "alternateNumber", "required": true },
+    { "name": "modelNumber", "label": "Model Number", "type": "text", "key": "modelNumber", "required": true },
+    { "name": "imei1", "label": "IMEI 1", "type": "text", "key": "imei1", "required": true },
+    { "name": "imei2", "label": "IMEI 2", "type": "text", "key": "imei2", "required": true },
+  
+    {
+      "name": "loanByCompany",
+      "label": "Loan by Company Name",
+      "type": "dropdown",
+      "options": [],  // Fill dynamically
+      "key": "loanByCompany", "required": true,
+      "multiple": false
+    },
+  
+    {
+      "name": "loanCreatedDate",
+      "label": "Loan Created Date",
+      "type": "date",
+      "key": "loanCreatedDate", "required": true
+    },
+    {
+      "name": "emiDate",
+      "label": "EMI Date",
+      "type": "date",
+      "key": "emiDate", "required": true
+    },
+  
+    { "name": "actualPrice", "label": "Actual Price", "type": "number", "key": "actualPrice", "required": true },
+    { "name": "prepaidPrice", "label": "Prepaid Price", "type": "number", "key": "prepaidPrice", "required": true },
+  
+    {
+      "name": "installmentType",
+      "label": "Installment Type",
+      "type": "dropdown",
+      "options": [{"value": 0, "label": "Daily"}, {"value": 1, "label": "Weekly"}, {"value": 2, "label": "Monthly"}, {"value": 3, "label": "Yearly"}],
+      "key": "installmentType", "required": true, "multiple":false
+    },
+  
+    {
+      "name": "customerPhoto",
+      "label": "Customer Photo",
+      "type": "file",
+      "accept": "image/*",
+      "key": "customerPhoto", "required": true
+    },
+    {
+      "name": "idProof1Photo",
+      "label": "ID Proof 1 Photo",
+      "type": "file",
+      "accept": "image/*",
+      "key": "idProof1Photo", "required": true
+    },
+    {
+      "name": "idProof2Photo",
+      "label": "ID Proof 2 Photo",
+      "type": "file",
+      "accept": "image/*",
+      "key": "idProof2Photo", "required": true
+    },
+    {
+      "name": "signature",
+      "label": "Sign",
+      "type": "signaturePad",
+      "key": "signature", "required": true
+    },
+    {
+      "name": "termsAndConditions",
+      "label": "Check Terms and Conditions",
+      "type": "checkbox",
+      "key": "termsAndConditions", "required": true
+    }
+  ]
+  
   // Field configs for each step
   const stepFields = [
     // [
@@ -117,19 +206,19 @@ export const AddCustomerScreen = () => {
 
   const handleSubmit = () => {
     // if (!form.terms) return;
-    let err = false
-    for(let formField of stepFields){
-      if(formField.required){
-        if(!form[formField.key as keyof typeof form]){
-          setErrors((prev: any) => ({...prev, [formField.key]: `${formField.label} is required`}))
-          err = true
-        }else{
-          setErrors((prev: any) => ({...prev, [formField.key]: null}))
-          err = false
-        }
-      }
-    }
-    if(err) return
+    // let err = false
+    // for(let formField of stepFields){
+    //   if(formField.required){
+    //     if(!form[formField.key as keyof typeof form]){
+    //       setErrors((prev: any) => ({...prev, [formField.key]: `${formField.label} is required`}))
+    //       err = true
+    //     }else{
+    //       setErrors((prev: any) => ({...prev, [formField.key]: null}))
+    //       err = false
+    //     }
+    //   }
+    // }
+    // if(err) return
     // if (validateStep()) {
     console.log("Form data ", form)
       // TODO: submit form data
@@ -159,16 +248,17 @@ export const AddCustomerScreen = () => {
           <Icon name={steps[step].icon} size={28} color={colors.primary} style={{ marginRight: 8 }} />
           <Text variant="heading" style={styles.headerText}>{steps[step].label}</Text>
         </View>
-        <ScrollView style={styles.formScroll} contentContainerStyle={{ paddingBottom: 12 }}>
+        
+        <ScrollView keyboardShouldPersistTaps="handled" style={styles.formScroll} contentContainerStyle={{ paddingBottom: 12 }} nestedScrollEnabled>
           {/* {renderFields()} */}
-            <Forms formFields={stepFields} formState={form} setFormState={setForm} errors={errors} setErrors={setErrors} />
+            <Forms formFields={formStructure} formState={form} setFormState={setForm} errors={errors} setErrors={setErrors} />
           
-            <View style={styles.termsRow}>
+            {/* <View style={styles.termsRow}>
               <TouchableOpacity onPress={() => handleInput('terms', !form.terms)} style={styles.checkbox}>
                 <Icon name={form.terms ? 'checkbox-marked' : 'checkbox-blank-outline'} size={22} color={colors.primary} />
               </TouchableOpacity>
               <Text variant="body" style={{ marginLeft: 8 }}>I agree to Terms & Conditions</Text>
-            </View>
+            </View> */}
         </ScrollView>
         <View style={styles.buttonRow}>
           <Button variant="secondary" title="Reset Form" onPress={handleReset} style={styles.btn} />
@@ -178,7 +268,7 @@ export const AddCustomerScreen = () => {
           {step < 3 ? (
             <Button variant="primary" title="Next" onPress={handleNext} style={styles.btn} />
           ) : ( */}
-            <Button variant="primary" title="Submit" onPress={handleSubmit} style={styles.btn} disabled={!form.terms} />
+            <Button variant="primary" title="Submit" onPress={handleSubmit} style={styles.btn} />
           {/* )} */}
         </View>
       </Card>
