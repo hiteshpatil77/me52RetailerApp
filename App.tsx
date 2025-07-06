@@ -16,12 +16,12 @@ function App() {
 
 
     return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <ThemeProvider>
-        <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-        <AppNavigator />  {/* ✅ Always render NavigationContainer here */}
-      </ThemeProvider>
-    </GestureHandlerRootView>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <ThemeProvider>
+          <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
+          <AppNavigator /> 
+        </ThemeProvider>
+      </GestureHandlerRootView>
   );
 }
 

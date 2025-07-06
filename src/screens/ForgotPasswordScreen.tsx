@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {View, StyleSheet, KeyboardAvoidingView, Platform} from 'react-native';
+import {View, StyleSheet, KeyboardAvoidingView, Platform, TextStyle} from 'react-native';
 import {Card} from '../components/Card';
 import {Input} from '../components/Input';
 import {Button} from '../components/Button';
@@ -38,7 +38,7 @@ export const ForgotPasswordScreen = ({onBack}: Props) => {
       <Card style={styles.card}>
         <Text variant="heading" style={styles.title}>Reset Password</Text>
         {submitted ? (
-          <Text style={{textAlign: 'center'}}>If this email exists, a reset link will be sent.</Text>
+          <Text style={[{textAlign: 'center'} as TextStyle]}>If this email exists, a reset link will be sent.</Text>
         ) : (
           <>
             <Input

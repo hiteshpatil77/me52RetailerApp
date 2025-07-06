@@ -1,6 +1,7 @@
 import React from 'react';
-import {TextInput, View, Text, StyleSheet, ViewStyle} from 'react-native';
+import {TextInput, View, Text, StyleSheet, ViewStyle, KeyboardTypeOptions} from 'react-native';
 import {useTheme} from '../theme/ThemeProvider';
+
 
 type InputProps = {
   label?: string;
@@ -10,16 +11,17 @@ type InputProps = {
   error?: string;
   secureTextEntry?: boolean;
   style?: ViewStyle;
+  keyboardType?: KeyboardTypeOptions
 };
 
-export const Input = ({label, value, onChangeText, placeholder, error, secureTextEntry, style}: InputProps) => {
+export const Input = ({label, value, onChangeText, placeholder, error, secureTextEntry, style, keyboardType}: InputProps) => {
   const {colors, theme} = useTheme();
   return (
     <View style={style}>
       {label && <Text style={[styles.label, {color: colors.text}]}>{label}</Text>}
       <TextInput
         value={value}
-        onChangeText={onChangeText}
+        onChangeText={(e) => onChangeText(e)}
         placeholder={placeholder}
         placeholderTextColor={theme === 'dark' ? '#BDBDBD' : '#757575'}
         secureTextEntry={secureTextEntry}
@@ -32,6 +34,7 @@ export const Input = ({label, value, onChangeText, placeholder, error, secureTex
             shadowColor: theme === 'dark' ? colors.primary : undefined,
           },
         ]}
+        keyboardType={keyboardType}
       />
       {error && <Text style={[styles.error, {color: colors.error}]}>{error}</Text>}
     </View>

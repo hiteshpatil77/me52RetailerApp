@@ -94,7 +94,7 @@ export const AdminDashboardScreen = () => {
           totalAmount={123456}
           stats={{active: 900, inactive: 700, blocked: 900}}
           onUserList={() => {}}
-          onAddUser={() => {}}
+          onAddUser={() => {navigation.navigate(SCREENS.AddCustomer as any)}}
         />
         {/* Key Info Section */}
         <KeyInfoCard
@@ -112,8 +112,8 @@ export const AdminDashboardScreen = () => {
         />
         {/* FAQ & Support Card */}
         <FaqSupportCard
-          onFaq={() => navigation.navigate(SCREENS.FAQ)}
-          onSupport={() => navigation.navigate(SCREENS.Support)}
+          onFaq={() => navigation.navigate(SCREENS.FAQ as any)}
+          onSupport={() => navigation.navigate(SCREENS.Support as any)}
         />
         {/* ...other dashboard content can go here... */}
       </ScrollView>

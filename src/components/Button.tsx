@@ -5,7 +5,7 @@ import {useTheme} from '../theme/ThemeProvider';
 type ButtonProps = {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'outline';
+  variant?: 'primary' | 'secondary' | 'outline' | 'neutral';
   fullWidth?: boolean;
   loading?: boolean;
   style?: ViewStyle;

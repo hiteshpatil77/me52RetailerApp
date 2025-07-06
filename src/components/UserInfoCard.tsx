@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, StyleSheet, TouchableOpacity} from 'react-native';
+import {View, StyleSheet, TouchableOpacity, TextStyle} from 'react-native';
 import {Card} from './Card';
 import {Text} from './Text';
 import {Button} from './Button';
@@ -32,7 +32,7 @@ export const UserInfoCard = ({
             <Icon name="account-group" size={22} color={colors.primary} style={{marginRight: 6}} />
             <Text variant="body" style={styles.usersLabel}>USERS</Text>
           </View>
-          <Text variant="body" style={[styles.totalLabel, {color: colors.primary}]}>TOTAL: <Text style={{fontWeight: 'bold'}}>₹{totalAmount.toLocaleString()}</Text></Text>
+          <Text variant="body" style={[styles.totalLabel, {color: colors.primary}]}>TOTAL: <Text style={[{fontWeight: 'bold'} as TextStyle]}>₹{totalAmount.toLocaleString()}</Text></Text>
         </View>
         {/* Middle Grid */}
         <View style={styles.statsRow}>
