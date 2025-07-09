@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, Alert, FlatList } from 'react-native';
+// import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+// import {}
 import { Card } from '../components/Card';
 import { Text } from '../components/Text';
 import { Input } from '../components/Input';
@@ -7,7 +9,14 @@ import { Button } from '../components/Button';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTheme } from '../theme/ThemeProvider';
 import Forms from '../components/Forms';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+
+// type AddCustomerScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
+// type AddCustomerScreenRouteProp = RouteProp<RootStackParamList, 'Home'>;
+
+// interface AddCustomerScreenProps {
+//   navigation: AddCustomerScreenNavigationProp; // Navigation prop
+//   route: AddCustomerScreenRouteProp; // Route prop
+// }
 
 const steps = [
   {
@@ -32,7 +41,7 @@ const steps = [
   // },
 ];
 
-export const AddCustomerScreen = () => {
+export const AddCustomerScreen = ({route, navigation}: any) => {
   const { colors } = useTheme();
   const [step, setStep] = useState(0);
   const [form, setForm] = useState({
@@ -42,8 +51,8 @@ export const AddCustomerScreen = () => {
     country: '',
     state: '',
     countryCode: 'IN',             // From dropdown (like "+91")
-    phoneNumber: '9769273771',
-    alternateCountryCode: '',    // From dropdown
+    phoneNumber: '',
+    alternateCountryCode: 'IN',    // From dropdown
     alternateNumber: '',
     modelNumber: '',
     imei1: '',
@@ -61,20 +70,25 @@ export const AddCustomerScreen = () => {
     signature: null              // Base64 string from signature pad
   });
   const [errors, setErrors] = useState<any>({});
-
+  useEffect(() => {
+    if(route.params?.value && route.params?.key){
+      console.log("Return to screen with params ", route.params)
+      setForm((prev: any) => ({...prev, [route.params.key]: route.params.value}))
+    }
+  }, [route.params])
   const formStructure = [
     { "name": "name", "label": "Name", "type": "text", "key": "name", "required": true, },
     { "name": "country", "label": "Country", "type": "countrySelection", "key": "country", "required": true },
-    // { "name": "state", "label": "State", "type": "text", "key": "state", "required": true },
-    // { "name": "city", "label": "City", "type": "text", "key": "city", "required": true },
+    { "name": "state", "label": "State", "key": "state", "required": true },
+    { "name": "city", "label": "City", "key": "city", "required": true },
     { "name": "pincode", "label": "Pincode", "type": "number", "key": "pincode", "required": true },
     // { "name": "countryCode", "label": "Country Code", "type": "text", "key": "countrycode" },
     { "name": "phoneNumber", "label": "Phone Number", "type": "phonenumber", "key": "phonenumber", "required": true },
     // { "name": "alternateCountryCode", "label": "Alternate Country Code", "type": "text", "key": "alternateCountryCode" },
     { "name": "alternateNumber", "label": "Alternate Number", "type": "phonenumber", "key": "alternateNumber", "required": true },
     { "name": "modelNumber", "label": "Model Number", "type": "text", "key": "modelNumber", "required": true },
-    { "name": "imei1", "label": "IMEI 1", "type": "text", "key": "imei1", "required": true },
-    { "name": "imei2", "label": "IMEI 2", "type": "text", "key": "imei2", "required": true },
+    { "name": "imei1", "label": "IMEI 1", "type": "barcode", "key": "imei1", "required": true, "readonly": true },
+    { "name": "imei2", "label": "IMEI 2", "type": "barcode", "key": "imei2", "required": true, "readonly": true },
   
     {
       "name": "loanByCompany",
@@ -82,7 +96,10 @@ export const AddCustomerScreen = () => {
       "type": "dropdown",
       "options": [],  // Fill dynamically
       "key": "loanByCompany", "required": true,
-      "multiple": false
+      "multiple": false,
+      "listModal": "MODAL",
+      "search": true,
+      "apiDetails": {}
     },
   
     {
@@ -206,19 +223,19 @@ export const AddCustomerScreen = () => {
 
   const handleSubmit = () => {
     // if (!form.terms) return;
-    // let err = false
-    // for(let formField of stepFields){
-    //   if(formField.required){
-    //     if(!form[formField.key as keyof typeof form]){
-    //       setErrors((prev: any) => ({...prev, [formField.key]: `${formField.label} is required`}))
-    //       err = true
-    //     }else{
-    //       setErrors((prev: any) => ({...prev, [formField.key]: null}))
-    //       err = false
-    //     }
-    //   }
-    // }
-    // if(err) return
+    let err = false
+    for(let formField of formStructure){
+      if(formField.required){
+        if(!form[formField.key as keyof typeof form]){
+          setErrors((prev: any) => ({...prev, [formField.key]: `${formField.label} is required`}))
+          err = true
+        }else{
+          setErrors((prev: any) => ({...prev, [formField.key]: null}))
+          err = false
+        }
+      }
+    }
+    if(err) return
     // if (validateStep()) {
     console.log("Form data ", form)
       // TODO: submit form data

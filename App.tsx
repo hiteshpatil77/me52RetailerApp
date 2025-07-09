@@ -10,6 +10,7 @@ import {StatusBar, useColorScheme} from 'react-native';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {ThemeProvider} from './src/theme/ThemeProvider';
 import { AppNavigator } from './src/navigation/AppNavigator';
+import AuthProvider from './src/context/AuthContext';
 
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
@@ -18,8 +19,10 @@ function App() {
     return (
       <GestureHandlerRootView style={{ flex: 1 }}>
         <ThemeProvider>
-          <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-          <AppNavigator /> 
+          <AuthProvider>
+            <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
+            <AppNavigator /> 
+          </AuthProvider>
         </ThemeProvider>
       </GestureHandlerRootView>
   );

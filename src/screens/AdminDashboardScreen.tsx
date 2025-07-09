@@ -12,6 +12,7 @@ import {KeyInfoCard} from '../components/KeyInfoCard';
 import {NotificationInfoCard} from '../components/NotificationInfoCard';
 import {FaqSupportCard} from '../components/FaqSupportCard';
 import { SCREENS } from '../navigation/AppNavigator';
+import { useAuth } from '../context/AuthContext';
 
 const {width} = Dimensions.get('window');
 const DRAWER_WIDTH = width * 0.7;
@@ -27,10 +28,12 @@ type RootDrawerParamList = {
   AdminDashboard: undefined;
   FAQ: undefined;
   Support: undefined;
+  AddCustomer: undefined
 };
 
 export const AdminDashboardScreen = () => {
   const {colors} = useTheme();
+  const { users } = useAuth()
   const navigation = useNavigation<NavigationProp<RootDrawerParamList>>();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerAnim = useState(new Animated.Value(-DRAWER_WIDTH))[0];
@@ -90,11 +93,11 @@ export const AdminDashboardScreen = () => {
         <ImageSlider />
         {/* User Info Section */}
         <UserInfoCard
-          userName="ISRAIL"
+          userName={users.name as string ?? "Admin"}
           totalAmount={123456}
           stats={{active: 900, inactive: 700, blocked: 900}}
           onUserList={() => {}}
-          onAddUser={() => {navigation.navigate(SCREENS.AddCustomer as any)}}
+          onAddUser={() => {navigation.navigate(SCREENS.AddCustomer as keyof RootDrawerParamList)}}
         />
         {/* Key Info Section */}
         <KeyInfoCard
@@ -112,8 +115,8 @@ export const AdminDashboardScreen = () => {
         />
         {/* FAQ & Support Card */}
         <FaqSupportCard
-          onFaq={() => navigation.navigate(SCREENS.FAQ as any)}
-          onSupport={() => navigation.navigate(SCREENS.Support as any)}
+          onFaq={() => navigation.navigate(SCREENS.FAQ as keyof RootDrawerParamList)}
+          onSupport={() => navigation.navigate(SCREENS.Support as keyof RootDrawerParamList)}
         />
         {/* ...other dashboard content can go here... */}
       </ScrollView>

@@ -33,44 +33,57 @@ export default function PhoneNumber({
   name,
   style
 }: PhoneumberProps) {
-  const phoneInputRef = useRef(null);
+  // const [isFocused, setIsFocused] = useState(false);
+  const phoneInputRef = useRef<any>(null);
   const { colors, theme } = useTheme();
 
   const onCountryCodeChange = async (e: any, key?: string) => {
     onChangeText(e.cca2, key);
   };
-
+  
+  const showFakePlaceholder = value.phoneNumber.length < 1
+  
   return (
     <View style={[style]}>
       {label && (
         <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
       )}
-      <PhoneInput
-        ref={phoneInputRef}
-        placeholder={placeholder}
-        defaultValue={value.phoneNumber}
-        defaultCode={value.countryCode}
-        layout="first"
-        onChangeText={e => onChangeText(e, name?.phoneNumber)}
-        onChangeCountry={e => {
-          onCountryCodeChange(e, name?.countryCode);
-        }}
-        autoFocus
-        containerStyle={[
-          styles.containerStyle,
-          {
-            backgroundColor: theme == 'dark' ? '#232323' : '#FFF',
-            borderColor: error ? colors.error : colors.border,
-            shadowColor: theme === 'dark' ? colors.primary : undefined,
-          },
-        ]}
-        textContainerStyle={styles.textContainerStyle}
-        textInputStyle={styles.textInputStyle}
-        codeTextStyle={styles.codeTextStyle}
-        flagButtonStyle={styles.flagButtonStyle}
-      />
+      <View>
+        <PhoneInput
+          ref={phoneInputRef}
+          placeholder={placeholder}
+          value={value.phoneNumber ?? ''}
+          defaultCode={value.countryCode}
+          layout="first"
+          onChangeText={e => onChangeText(e, name?.phoneNumber)}
+          onChangeCountry={e => {
+            onCountryCodeChange(e, name?.countryCode);
+          }}
+          // textInputProps={{
+          //   onFocus: () => setIsFocused(true),
+          //   onBlur: () => setIsFocused(false)
+          //   // placeholder: placeholder
+          // }}
+          // autoFocus
+          containerStyle={[
+            styles.containerStyle,
+            {
+              backgroundColor: theme == 'dark' ? '#232323' : '#FFF',
+              borderColor: error ? colors.error : colors.border,
+              shadowColor: theme === 'dark' ? colors.primary : undefined,
+            },
+          ]}
+          textContainerStyle={styles.textContainerStyle}
+          textInputStyle={styles.textInputStyle}
+          codeTextStyle={styles.codeTextStyle}
+          flagButtonStyle={styles.flagButtonStyle}
+        />
+        {/* {showFakePlaceholder && (
+            <Text style={styles.placeholder}>Enter phone number</Text>
+          )} */}
+      </View>
       {error && (
-        <Text style={[styles.error, { color: colors.text }]}>{error}</Text>
+        <Text style={[styles.error, { color: colors.error }]}>{error}</Text>
       )}
     </View>
   );
@@ -127,5 +140,12 @@ const styles = StyleSheet.create({
   flagButtonStyle: {
     width: 20,
     justifyContent: 'center',
+  },
+  placeholder: {
+    position: 'absolute',
+    top: '27%',
+    left: '30%', // Adjust based on layout
+    color: '#999',
+    fontSize: 16,
   },
 });

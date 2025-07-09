@@ -6,30 +6,52 @@ import {Button} from '../components/Button';
 import {Text} from '../components/Text';
 import {useTheme} from '../theme/ThemeProvider';
 import {ForgotPasswordScreen} from './ForgotPasswordScreen';
+import loginService from '../services/login';
+import { jwtDecode } from 'jwt-decode';
+import { setStore } from '../services/asyncStorage';
+import { useAuth } from '../context/AuthContext';
 
 interface LoginScreenProps {
-  onLoginSuccess?: () => void;
+  onLoginSuccess?: (value: boolean) => void;
 }
 
 export const LoginScreen = ({onLoginSuccess}: LoginScreenProps) => {
   const {theme, toggleTheme, colors} = useTheme();
+  const { settingUsers } = useAuth()
   const [email, setEmail] = useState(__DEV__ ? 'kalpesh@gmail.com' : '');
   const [password, setPassword] = useState(__DEV__ ? 'Test@123' : '');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showForgot, setShowForgot] = useState(false);
 
-  const onLogin = () => {
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      if (!email || !password) {
-        setError('Please enter email and password');
-      } else {
-        setError('');
-        if (onLoginSuccess) onLoginSuccess();
-      }
-    }, 1000);
+  const onLogin = async () => {
+    try {
+      setLoading(true);
+      const response = await loginService({email, password})
+      const token = response.token
+      const type = response.type
+      const decodedToken = jwtDecode(token)
+      const name = (decodedToken as any).name
+      const userDetails = {token: token, type: type, name: name}
+      console.log("Userdetails here ", userDetails)
+      settingUsers(userDetails)
+      await setStore("userdetails", userDetails)
+      onLoginSuccess?.(true)
+      setLoading(false)
+    } catch (error) {
+      console.log("On Login api throws error ", error)
+      onLoginSuccess?.(false)
+      setLoading(false)
+    }
+    // setTimeout(() => {
+    //   setLoading(false);
+    //   if (!email || !password) {
+    //     setError('Please enter email and password');
+    //   } else {
+    //     setError('');
+    //     if (onLoginSuccess) onLoginSuccess();
+    //   }
+    // }, 1000);
   };
 
   if (showForgot) {

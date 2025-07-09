@@ -12,15 +12,17 @@ type InputProps = {
   secureTextEntry?: boolean;
   style?: ViewStyle;
   keyboardType?: string
+  readonly?: boolean
 };
 
-export const Input = ({label, value, onChangeText, placeholder, error, secureTextEntry, style, keyboardType}: InputProps) => {
+export const Input = ({label, value, onChangeText, placeholder, error, secureTextEntry, style, keyboardType, readonly}: InputProps) => {
   const {colors, theme} = useTheme();
   return (
     <View style={style}>
       {label && <Text style={[styles.label, {color: colors.text}]}>{label}</Text>}
       <TextInput
         value={value}
+        readOnly={readonly}
         onChangeText={(e) => onChangeText(e)}
         placeholder={placeholder}
         placeholderTextColor={theme === 'dark' ? '#BDBDBD' : '#757575'}

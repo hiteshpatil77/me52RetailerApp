@@ -5,7 +5,11 @@ import { Country, State, City } from 'country-state-city';
 import { useTheme } from '../theme/ThemeProvider';
 
 interface LocationPickerProps {
-    error?: string,
+    error?: {
+      country?: string,
+      state?: string,
+      city?: string
+    },
     onChangeText: (text: any, key: string) => void,
     value: {
         country: ValueType,
@@ -35,15 +39,17 @@ const CountryStateCityPicker = ({error, onChangeText, value, name}: LocationPick
   const {colors, theme} = useTheme()
 
   useEffect(() => {
-    const allCountries = Country.getAllCountries().map((c) => ({
-      label: `${c.name}`,
-      value: c.isoCode
-    }));
-    setCountries(allCountries);
-  }, []);
+    if(openCountry){
+      const allCountries = Country.getAllCountries().map((c) => ({
+        label: `${c.name}`,
+        value: c.isoCode
+      }));
+      setCountries(allCountries);
+    }
+  }, [openCountry]);
 
   useEffect(() => {
-    if (selectedCountry) {
+    if (selectedCountry && openState) {
       const allStates = State.getStatesOfCountry(selectedCountry as string).map((s) => ({
         label: s.name,
         value: s.isoCode,
@@ -52,10 +58,10 @@ const CountryStateCityPicker = ({error, onChangeText, value, name}: LocationPick
       onChangeText(null, 'state');
       setCities([]);
     }
-  }, [selectedCountry]);
+  }, [selectedCountry, openState]);
 
   useEffect(() => {
-    if (value?.country && value.state) {
+    if (selectedCountry && selectedState && openCity) {
       const allCities = City.getCitiesOfState(selectedCountry as string, selectedState as string).map((c) => ({
         label: c.name,
         value: c.name,
@@ -63,7 +69,8 @@ const CountryStateCityPicker = ({error, onChangeText, value, name}: LocationPick
       setCities(allCities);
       onChangeText(null, 'city')
     }
-  }, [value?.city]);
+  }, [selectedState, openCity]);
+  console.log("error is here ", error)
 
   return (
     <View style={styles.container}>
@@ -77,16 +84,17 @@ const CountryStateCityPicker = ({error, onChangeText, value, name}: LocationPick
         placeholder="Select country"
         zIndex={3000}
         zIndexInverse={1000}
-        // listMode='MODAL'
+        listMode='MODAL'
         onChangeValue={(e) => onChangeText(e, 'country')}
         style={[{
             backgroundColor: theme == 'dark' ? '#232323' : '#FFF',
-            borderColor: error ? colors.error : colors.border,
+            borderColor: error && error.country ? colors.error : colors.border,
             shadowColor: theme === 'dark' ? colors.primary : undefined,
             borderWidth: 1.5,
             marginBottom: 10
           }]}
       />
+      {error && error.country && <Text style={[{color: colors.error}]}>{error.country}</Text>}
 
         <>
           <Text style={[styles.label, {color: colors.text}]}>State</Text>
@@ -103,12 +111,13 @@ const CountryStateCityPicker = ({error, onChangeText, value, name}: LocationPick
             onChangeValue={(e) => onChangeText(e, 'state')}
             style={[{
                 backgroundColor: theme == 'dark' ? '#232323' : '#FFF',
-                borderColor: error ? colors.error : colors.border,
+                borderColor: error && error.state ? colors.error : colors.border,
                 shadowColor: theme === 'dark' ? colors.primary : undefined,
                 borderWidth: 1.5,
                 marginBottom: 10
               }]}
           />
+          {error && error.state && <Text style={[{color: colors.error}]}>{error.state}</Text>}
         </>
 
         <>
@@ -126,12 +135,13 @@ const CountryStateCityPicker = ({error, onChangeText, value, name}: LocationPick
             onChangeValue={(e) => onChangeText(e, 'city')}
             style={[{
                 backgroundColor: theme == 'dark' ? '#232323' : '#FFF',
-                borderColor: error ? colors.error : colors.border,
+                borderColor: error && error.city ? colors.error : colors.border,
                 shadowColor: theme === 'dark' ? colors.primary : undefined,
                 borderWidth: 1.5,
                 marginBottom: 10
               }]}
           />
+          {error && error.city && <Text style={[{color: colors.error}]}>{error.city}</Text>}
         </>
     </View>
   );

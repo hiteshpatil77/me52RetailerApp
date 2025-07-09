@@ -1,0 +1,1 @@
+export const API_URL = "https://me52-admin-dev.zarstack.com/api/v1/"
