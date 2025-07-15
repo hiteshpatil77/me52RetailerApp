@@ -21,7 +21,8 @@ interface PhoneumberProps {
     countryCode?: string;
     phoneNumber?: string;
   };
-  style?: ViewStyle
+  style?: ViewStyle,
+  readonly?: boolean
 }
 
 export default function PhoneNumber({
@@ -31,7 +32,8 @@ export default function PhoneNumber({
   placeholder,
   value,
   name,
-  style
+  style,
+  readonly
 }: PhoneumberProps) {
   // const [isFocused, setIsFocused] = useState(false);
   const phoneInputRef = useRef<any>(null);
@@ -40,6 +42,8 @@ export default function PhoneNumber({
   const onCountryCodeChange = async (e: any, key?: string) => {
     onChangeText(e.cca2, key);
   };
+  
+  console.log("Phone input value ", readonly)
   
   const showFakePlaceholder = value.phoneNumber.length < 1
   
@@ -55,6 +59,7 @@ export default function PhoneNumber({
           value={value.phoneNumber ?? ''}
           defaultCode={value.countryCode}
           layout="first"
+          disabled={readonly}
           onChangeText={e => onChangeText(e, name?.phoneNumber)}
           onChangeCountry={e => {
             onCountryCodeChange(e, name?.countryCode);

@@ -28,7 +28,12 @@ type RootDrawerParamList = {
   AdminDashboard: undefined;
   FAQ: undefined;
   Support: undefined;
-  AddCustomer: undefined
+  AddCustomer: undefined;
+  ListCustomer: undefined;
+  AddOrder: undefined;
+  ListOrder: undefined;
+  AddNotification: undefined;
+  ListNotification: undefined
 };
 
 export const AdminDashboardScreen = () => {
@@ -55,7 +60,7 @@ export const AdminDashboardScreen = () => {
   };
 
   return (
-    <SafeAreaView style={[styles.root, {backgroundColor: colors.background}]}> 
+    <SafeAreaView style={[styles.root]}> 
       {/* Navigation Drawer */}
       {drawerOpen && (
         <TouchableOpacity style={styles.drawerOverlay} activeOpacity={1} onPress={closeDrawer} />
@@ -81,7 +86,7 @@ export const AdminDashboardScreen = () => {
           <View style={[styles.hamburgerLine, {backgroundColor: colors.primary}]} />
         </TouchableOpacity>
         <View style={styles.centerTitle}>
-          <Text variant="heading" style={styles.appTitle}>Mk52 App</Text>
+          <Text variant="heading" style={styles.appTitle}>ME52</Text>
         </View>
         <View style={styles.profileIconWrap}>
           <ProfileIcon size={40} />
@@ -96,22 +101,22 @@ export const AdminDashboardScreen = () => {
           userName={users.name as string ?? "Admin"}
           totalAmount={123456}
           stats={{active: 900, inactive: 700, blocked: 900}}
-          onUserList={() => {}}
+          onUserList={() => {navigation.navigate(SCREENS.ListCustomer as keyof RootDrawerParamList)}}
           onAddUser={() => {navigation.navigate(SCREENS.AddCustomer as keyof RootDrawerParamList)}}
         />
         {/* Key Info Section */}
         <KeyInfoCard
           totalAmount={50000}
           stats={{ unused: 120, used: 80, expiral: 10 }}
-          onManageKey={() => { /* TODO: handle manage key */ }}
-          onOrderKey={() => { /* TODO: handle order key */ }}
+          onManageKey={() => { navigation.navigate(SCREENS.ListOrder as keyof RootDrawerParamList) }}
+          onOrderKey={() => { navigation.navigate(SCREENS.AddOrder as keyof RootDrawerParamList) }}
         />
         {/* Notification Info Section */}
         <NotificationInfoCard
           totalAmount={25000}
           stats={{ marketing: 5, emi: 3 }}
           onManageNotification={() => { /* TODO: handle manage notification */ }}
-          onAddNotification={() => { /* TODO: handle add notification */ }}
+          onAddNotification={() => { navigation.navigate(SCREENS.AddNotification as keyof RootDrawerParamList) }}
         />
         {/* FAQ & Support Card */}
         <FaqSupportCard

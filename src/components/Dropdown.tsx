@@ -2,6 +2,9 @@ import DropDownPicker, { ItemType, ValueType } from "react-native-dropdown-picke
 import { useTheme } from "../theme/ThemeProvider"
 import { ActivityIndicator, StyleSheet, Text, View, ViewStyle } from "react-native"
 import { useCallback, useState } from "react"
+import { getkeys } from "../services/keys"
+import { useAuth } from "../context/AuthContext"
+import Icon from "react-native-vector-icons/MaterialCommunityIcons"
 
 interface DropdownProps {
     label?: string,
@@ -13,86 +16,149 @@ interface DropdownProps {
     style?: ViewStyle,
     listModal?: "MODAL" | "SCROLLVIEW",
     search?: boolean,
-    apiDetails?: Record<string, any>
+    apiDetails?: Record<string, any>,
+    readonly?: boolean
 }
 
 type API_STATUS = "LOADING" | "SUCCESS" | "ERROR"
 
-const Dropdown = ({label, error, onChangeText, value, options, multiple, style, listModal, search, apiDetails}: DropdownProps) => {
+const Dropdown = ({label, error, onChangeText, value, options, multiple, style, listModal, search, apiDetails, readonly}: DropdownProps) => {
     const [open, setOpen] = useState(false)
     const [selectedValue, setSelectedValue] = useState(value)
     const [items, setItems] = useState(options)
+    const [showFeatures, setShowFeatures] = useState({
+      show: false,
+      data: []
+    })
     const [apiStatus, setApiStatus] = useState<API_STATUS>("SUCCESS")
     const {colors, theme } = useTheme()
+    const { users } = useAuth()
     
-    const loadData = useCallback(() => {
+    const loadData = useCallback(async () => {
       //Call api and load data
-      setApiStatus("LOADING")
-      setItems([
-        {
-          label: 'Loading...',
+      console.log("Api details are here ", apiDetails, " label ", label)
+      try {
+        if(apiDetails){
+          setApiStatus("LOADING")
+          setShowFeatures((prev) => ({...prev, show: false}))
+          setItems([
+            {
+              label: 'Loading...',
+              value: undefined,
+              disabled: true,
+            },
+          ]);
+          if(apiDetails.key && apiDetails.key == "keyType"){
+            const response = await getkeys(users.token)
+            
+            const keyData = response.data
+            const items = []
+            for(let keyD of keyData){
+              const obj = {
+                value: keyD._id,
+                label: `${keyD.keytype.name} (${keyD.count})`,
+                key: keyD._id,
+                metadata: [
+                   {name: 'Location Tracking', active: keyD.keytype.location_tracking},
+                  {name: 'SIM Tracking', active: keyD.keytype.sim_tracking},
+                  {name: 'EMI Notification', active: keyD.keytype.emi_notification},
+                  {name: 'Marketing Notification', active: keyD.keytype.marketing_notification},
+                   {name: 'Video Notification', active: keyD.keytype.video_notification}
+                ]
+              }
+              items.push(obj)
+            }
+            setItems(items)
+            setApiStatus("SUCCESS")
+          }else{
+            setTimeout(() => {
+              const options = [
+                { "label": "Apple Inc.", "value": "apple" },
+                { "label": "Microsoft Corporation", "value": "microsoft" },
+                { "label": "Amazon.com, Inc.", "value": "amazon" },
+                { "label": "Alphabet Inc.", "value": "alphabet" },
+                { "label": "Meta Platforms, Inc.", "value": "meta-platforms" },
+                { "label": "Tesla, Inc.", "value": "tesla" },
+                { "label": "Berkshire Hathaway Inc.", "value": "berkshire-hathaway" },
+                { "label": "JPMorgan Chase & Co.", "value": "jpmorgan-chase" },
+                { "label": "Johnson & Johnson", "value": "johnson-johnson" },
+                { "label": "Visa Inc.", "value": "visa" },
+                { "label": "Walmart Inc.", "value": "walmart" },
+                { "label": "Samsung Electronics", "value": "samsung-electronics" },
+                { "label": "Nestlé S.A.", "value": "nestle" },
+                { "label": "Toyota Motor Corporation", "value": "toyota-motor" },
+                { "label": "Procter & Gamble Co.", "value": "procter-gamble" },
+                { "label": "NVIDIA Corporation", "value": "nvidia" },
+                { "label": "Mastercard Incorporated", "value": "mastercard" },
+                { "label": "Home Depot", "value": "home-depot" },
+                { "label": "Pfizer Inc.", "value": "pfizer" },
+                { "label": "Bank of America", "value": "bank-of-america" },
+                { "label": "Global Solutions Inc.", "value": "global-solutions" },
+                { "label": "Blue Networks LLC", "value": "blue-networks" },
+                { "label": "Prime Holdings Corp.", "value": "prime-holdings" },
+                { "label": "Next Systems Ltd.", "value": "next-systems" },
+                { "label": "Bright Enterprises Inc.", "value": "bright-enterprises" },
+                { "label": "Nova Technologies LLC", "value": "nova-technologies" },
+                { "label": "First Capital Group", "value": "first-capital-group" },
+                { "label": "Tech Labs Ltd.", "value": "tech-labs" },
+                { "label": "Green Industries PLC", "value": "green-industries" },
+                { "label": "Capital Ventures Inc.", "value": "capital-ventures" },
+                { "label": "Future Systems Corp.", "value": "future-systems" },
+                { "label": "Innovative Holdings LLC", "value": "innovative-holdings" },
+                { "label": "Zenith Enterprises Ltd.", "value": "zenith-enterprises" },
+                { "label": "Brightwave Group Inc.", "value": "brightwave-group" },
+                { "label": "OmniTech Co.", "value": "omnitech" },
+                { "label": "Skyline Networks Inc.", "value": "skyline-networks" },
+                { "label": "Vertex Solutions LLC", "value": "vertex-solutions" },
+                { "label": "Quantum Systems Ltd.", "value": "quantum-systems" },
+                { "label": "AlphaTech Holdings", "value": "alphatech-holdings" },
+                { "label": "Global Edge PLC", "value": "global-edge" },
+                { "label": "Core Ventures Inc.", "value": "core-ventures" },
+                { "label": "Pinnacle Group LLC", "value": "pinnacle-group" },
+                { "label": "Ascend Networks Ltd.", "value": "ascend-networks" },
+                { "label": "Everest Tech Inc.", "value": "everest-tech" },
+                { "label": "Horizon Systems Corp.", "value": "horizon-systems" },
+                { "label": "Unity Solutions Co.", "value": "unity-solutions" },
+                { "label": "Lighthouse Labs LLC", "value": "lighthouse-labs" },
+                { "label": "DigitalWave Inc.", "value": "digitalwave" },
+                { "label": "Stratosphere Enterprises", "value": "stratosphere-enterprises" }
+              ]        
+              setItems(options)
+              setApiStatus("SUCCESS")
+              //Set error when API fails
+            }, 2000)
+            
+          }
+        }else{
+          setItems(options)
+        }
+      } catch (error) {
+        console.log("Error while calling dropdown API ", error)
+        setItems([{
           value: undefined,
-          disabled: true,
-        },
-      ]);
-      setTimeout(() => {
-        const options = [
-          { "label": "Apple Inc.", "value": "apple" },
-          { "label": "Microsoft Corporation", "value": "microsoft" },
-          { "label": "Amazon.com, Inc.", "value": "amazon" },
-          { "label": "Alphabet Inc.", "value": "alphabet" },
-          { "label": "Meta Platforms, Inc.", "value": "meta-platforms" },
-          { "label": "Tesla, Inc.", "value": "tesla" },
-          { "label": "Berkshire Hathaway Inc.", "value": "berkshire-hathaway" },
-          { "label": "JPMorgan Chase & Co.", "value": "jpmorgan-chase" },
-          { "label": "Johnson & Johnson", "value": "johnson-johnson" },
-          { "label": "Visa Inc.", "value": "visa" },
-          { "label": "Walmart Inc.", "value": "walmart" },
-          { "label": "Samsung Electronics", "value": "samsung-electronics" },
-          { "label": "Nestlé S.A.", "value": "nestle" },
-          { "label": "Toyota Motor Corporation", "value": "toyota-motor" },
-          { "label": "Procter & Gamble Co.", "value": "procter-gamble" },
-          { "label": "NVIDIA Corporation", "value": "nvidia" },
-          { "label": "Mastercard Incorporated", "value": "mastercard" },
-          { "label": "Home Depot", "value": "home-depot" },
-          { "label": "Pfizer Inc.", "value": "pfizer" },
-          { "label": "Bank of America", "value": "bank-of-america" },
-          { "label": "Global Solutions Inc.", "value": "global-solutions" },
-          { "label": "Blue Networks LLC", "value": "blue-networks" },
-          { "label": "Prime Holdings Corp.", "value": "prime-holdings" },
-          { "label": "Next Systems Ltd.", "value": "next-systems" },
-          { "label": "Bright Enterprises Inc.", "value": "bright-enterprises" },
-          { "label": "Nova Technologies LLC", "value": "nova-technologies" },
-          { "label": "First Capital Group", "value": "first-capital-group" },
-          { "label": "Tech Labs Ltd.", "value": "tech-labs" },
-          { "label": "Green Industries PLC", "value": "green-industries" },
-          { "label": "Capital Ventures Inc.", "value": "capital-ventures" },
-          { "label": "Future Systems Corp.", "value": "future-systems" },
-          { "label": "Innovative Holdings LLC", "value": "innovative-holdings" },
-          { "label": "Zenith Enterprises Ltd.", "value": "zenith-enterprises" },
-          { "label": "Brightwave Group Inc.", "value": "brightwave-group" },
-          { "label": "OmniTech Co.", "value": "omnitech" },
-          { "label": "Skyline Networks Inc.", "value": "skyline-networks" },
-          { "label": "Vertex Solutions LLC", "value": "vertex-solutions" },
-          { "label": "Quantum Systems Ltd.", "value": "quantum-systems" },
-          { "label": "AlphaTech Holdings", "value": "alphatech-holdings" },
-          { "label": "Global Edge PLC", "value": "global-edge" },
-          { "label": "Core Ventures Inc.", "value": "core-ventures" },
-          { "label": "Pinnacle Group LLC", "value": "pinnacle-group" },
-          { "label": "Ascend Networks Ltd.", "value": "ascend-networks" },
-          { "label": "Everest Tech Inc.", "value": "everest-tech" },
-          { "label": "Horizon Systems Corp.", "value": "horizon-systems" },
-          { "label": "Unity Solutions Co.", "value": "unity-solutions" },
-          { "label": "Lighthouse Labs LLC", "value": "lighthouse-labs" },
-          { "label": "DigitalWave Inc.", "value": "digitalwave" },
-          { "label": "Stratosphere Enterprises", "value": "stratosphere-enterprises" }
-        ]        
-        setItems(options)
-        setApiStatus("SUCCESS")
-        //Set error when API fails
-      }, 2000)
+          label: 'Error occurred',
+          disabled: true
+        }])
+        setApiStatus("ERROR")
+      }
     }, [])
     
+    const handleOnChange = (value: any) => {
+      onChangeText?.(value as any)
+      if(apiDetails?.key && apiDetails?.key === 'keyType'){
+        const findItem = items.find((val) => val.value === value)
+        console.log("Found item here ", findItem)
+        if(findItem){
+          setShowFeatures((prev) => ({...prev, show: true, data: (findItem as any).metadata}))
+        }else{
+          setShowFeatures((prev) => ({...prev, show: false, data: []}))
+        }
+      }else{
+        setShowFeatures((prev) => ({...prev, show: false, data: []}))
+      }
+    }
+    
+    // console.log("Show features ", showFeatures)
     
     return (
         <View style={[style, styles.container]}>
@@ -105,23 +171,37 @@ const Dropdown = ({label, error, onChangeText, value, options, multiple, style, 
                open={open}
                setOpen={setOpen}
                setValue={setSelectedValue}
-               zIndex={3000}
+               zIndex={3001}
                zIndexInverse={1000}
                multiple={multiple}
-               listMode={listModal ?? "DEFAULT"}
+               listMode={listModal ?? "SCROLLVIEW"}
                searchable={search}
                searchPlaceholder={`Search ${label}`}
-               onChangeValue={(e) => onChangeText?.(e as any)}
+               onChangeValue={(e) => {
+                if(e != value) handleOnChange(e)
+                }}
                onOpen={loadData}
+               disabled={readonly}
                ActivityIndicatorComponent={() => <ActivityIndicator size={36}/>}
                style={[{
                 backgroundColor: theme == 'dark' ? '#232323' : '#FFF',
                 borderColor: error ? colors.error : colors.border,
                 shadowColor: theme === 'dark' ? colors.primary : undefined,
                 borderWidth: 1.5,
-                marginBottom: 10
+                marginBottom: 10,
+                // zIndex: 3000
               }]}
+              dropDownContainerStyle={[{position: 'relative', top: 0, maxHeight: 200}]}
             />
+            { (showFeatures.show && showFeatures.data) &&  (
+              showFeatures.data?.map((d: any) => {
+                return (
+                  <View key={d.name}>
+                    <Text style={[{color: colors.text}]}><Icon name={d.active ? "checkbox-marked" : "close"} size={30} color={d.active ? colors.primary : colors.text} /> {d.name}</Text>
+                  </View>
+                )
+              })
+            )}
             {error && <Text style={[{color: colors.error}]}>{error}</Text>}
         </View>
     )
@@ -134,7 +214,9 @@ const styles = StyleSheet.create({
         fontSize: 15,
       },
       container: {
-        zIndex: 3000
+        zIndex: 3000,
+        overflow: 'visible',
+        position: 'relative'
       }
 })
 

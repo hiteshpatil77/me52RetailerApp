@@ -3,7 +3,8 @@ import React, { createContext, SetStateAction, useState, Dispatch, useContext } 
 interface UserDetails {
     name?: string,
     token?: string,
-    type?: string
+    type?: string,
+    id?: string
 }
 interface UserContextProps {
     users: UserDetails,
@@ -22,7 +23,8 @@ const AuthProvider = ({children}:any) => {
     const [users, setUsers] = useState<UserDetails>({
         name: '',
         token: '',
-        type: ''
+        type: '',
+        id: ''
     })
     
     const settingUsers = (users: UserDetails) => {

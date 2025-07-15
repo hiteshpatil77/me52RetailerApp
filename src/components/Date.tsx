@@ -13,6 +13,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { useState } from 'react';
 
 interface DatePickerProps {
   value: number;
@@ -20,6 +21,8 @@ interface DatePickerProps {
   label?: string;
   onChangeText: (value: number) => void;
   style?: ViewStyle;
+  readonly?: boolean,
+  maxDate?: number
 }
 
 const Datepicker = ({
@@ -28,30 +31,43 @@ const Datepicker = ({
   label,
   onChangeText,
   style,
+  readonly,
+  maxDate
 }: DatePickerProps) => {
+  const [show, setShow] = useState(false)
   const { colors, theme } = useTheme();
 
   const onDateChange = (event: DateTimePickerEvent, selectedDate?: Date) => {
-    onChangeText(event.nativeEvent.timestamp / 1000);
+    console.log("On date change event ", event, " selected date ", selectedDate)
+    if(event.type == "dismissed"){
+      setShow(false)
+      return
+    }
+    if(event.type == "set"){
+      setShow(false)
+      onChangeText(event.nativeEvent.timestamp / 1000);
+    }
+    
   };
 
   const openDatePicker = (pickerMode: any) => {
-    if (Platform.OS === 'android') {
-      DateTimePickerAndroid.open({
-        value: new Date(value * 1000),
-        onChange: onDateChange,
-        mode: pickerMode,
-        is24Hour: true,
-        maximumDate: new Date(),
-        minimumDate: new Date(new Date().setFullYear(2025, 0, 1))
-      });
-    }
+    setShow(true)
+    // if (Platform.OS === 'android') {
+    //   DateTimePickerAndroid.open({
+    //     value: value ? new Date(value * 1000) : new Date(),
+    //     onChange: onDateChange,
+    //     mode: pickerMode,
+    //     is24Hour: true,
+    //     maximumDate: maxDate ? new Date(maxDate * 1000) : new Date(),
+    //     minimumDate: new Date(new Date().setFullYear(2025, 0, 1))
+    //   });
+    // }
   };
 
   let selectedDate = '';
 
   if (value) {
-    const dateValue = new Date(value * 1000);
+    const dateValue = value ? new Date(value * 1000) : new Date();
     const date = dateValue.getDate().toString().padStart(2, '0');
     const month = (dateValue.getMonth() + 1).toString().padStart(2, '0');
     const year = dateValue.getFullYear().toString().padStart(2, '0');
@@ -67,6 +83,7 @@ const Datepicker = ({
         activeOpacity={0.7}
         onPress={() => openDatePicker('date')}
         style={[styles.datecontainer]}
+        disabled={readonly}
       >
         <TextInput
           value={selectedDate}
@@ -89,6 +106,14 @@ const Datepicker = ({
           style={[styles.icon]}
         />
       </TouchableOpacity>
+      {show && <RNDateTimePicker
+        value={new Date(value * 1000)}
+        onChange={onDateChange}
+        mode='date'
+        maximumDate={maxDate ? new Date(maxDate * 1000) : new Date()}
+        minimumDate={new Date(new Date().setFullYear(new Date().getFullYear(), 0, 1))}
+        
+      />}
       {error && <Text style={[{ color: colors.error }]}>{error}</Text>}
     </View>
   );

@@ -7,15 +7,16 @@ interface CheckboxProps {
     value: boolean,
     label?: string,
     onChangeText: (value: boolean) => void,
+    readonly?: boolean
 }
 
-const Checkbox = ({value, label, onChangeText}: CheckboxProps) => {
+const Checkbox = ({value, label, onChangeText, readonly}: CheckboxProps) => {
     
     const { colors, theme} = useTheme()
     
     return (
         <View style={styles.termsRow}>
-            <TouchableOpacity onPress={() => onChangeText(!value)} style={styles.checkbox} activeOpacity={0.8}>
+            <TouchableOpacity onPress={() => onChangeText(!value)} style={styles.checkbox} activeOpacity={0.8} disabled={readonly}>
                 <Icon name={ value ? 'checkbox-marked' : 'checkbox-blank-outline'} size={22} color={colors.primary} />
             </TouchableOpacity>
             <Text variant="body" style={{ marginLeft: 8 }}>{label}</Text>

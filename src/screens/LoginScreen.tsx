@@ -31,8 +31,9 @@ export const LoginScreen = ({onLoginSuccess}: LoginScreenProps) => {
       const token = response.token
       const type = response.type
       const decodedToken = jwtDecode(token)
+      const id = response.id
       const name = (decodedToken as any).name
-      const userDetails = {token: token, type: type, name: name}
+      const userDetails = {token: token, type: type, name: name, id: id}
       console.log("Userdetails here ", userDetails)
       settingUsers(userDetails)
       await setStore("userdetails", userDetails)

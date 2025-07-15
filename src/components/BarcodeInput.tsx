@@ -13,14 +13,15 @@ interface BarcodeInputProps {
     style?: ViewStyle,
     readonly?: boolean,
     secureTextEntry?: boolean,
-    name?: string
+    name?: string,
+    iconReadonly?: boolean
 }
 
 interface RootDrawerParamList {
     Barcode: {key: string}
 }
 
-function BarcodeInput({value, label, onChangeText, readonly, error, secureTextEntry, style, placeholder, name}: BarcodeInputProps){
+function BarcodeInput({value, label, onChangeText, readonly, error, secureTextEntry, style, placeholder, name, iconReadonly}: BarcodeInputProps){
       const navigation = useNavigation<NavigationProp<RootDrawerParamList>>();
     const { colors, theme } = useTheme()
     
@@ -50,7 +51,7 @@ function BarcodeInput({value, label, onChangeText, readonly, error, secureTextEn
             },
             ]}
         />
-        <TouchableOpacity style={[styles.icon]} activeOpacity={0.8} onPress={openBarcodeScanner}>
+        <TouchableOpacity style={[styles.icon]} activeOpacity={0.8} onPress={openBarcodeScanner} disabled={iconReadonly}>
             <Icon name="barcode" size={36} color={colors.border}/>
         </TouchableOpacity>
       </View>

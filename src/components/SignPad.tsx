@@ -8,10 +8,11 @@ interface SignPadProps {
     label?: string,
     value?: any,
     onChangeText?: (value: any) => void
-    error?: string 
+    error?: string,
+    readonly?: boolean
 }
 
-const SignPad = ({label, value, onChangeText, error}: SignPadProps) => {
+const SignPad = ({label, value, onChangeText, error, readonly}: SignPadProps) => {
     const signatureRef = useRef(null);
     const [modalVisible, setModalVisible] = useState(false);
     const { colors, theme } = useTheme()
@@ -68,7 +69,7 @@ const SignPad = ({label, value, onChangeText, error}: SignPadProps) => {
   return (
     <View style={styles.container}>
         {label && <Text style={[{color: colors.text}, styles.label]}>{label}</Text>}
-      <Button title="Add Signature" onPress={openSignaturePad} variant='outline' />
+      <Button title="Add Signature" onPress={openSignaturePad} variant='outline' disabled={readonly} />
 
       {value && (
         <>

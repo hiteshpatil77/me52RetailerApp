@@ -9,7 +9,7 @@ interface Login {
 const loginService = async ({email, password}: Login) => {
     try {
         
-        const response = await axios.post(`${API_URL}user/login`, {data: {email: email, password: password}})
+        const response = await axios.post(`${API_URL}user/login`, {data: {email: email, password: password, type: "retailer"}})
         
         if(response && response.data.success){
             return response.data

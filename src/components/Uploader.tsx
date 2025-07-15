@@ -10,26 +10,31 @@ import {
 } from 'react-native';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import { Button } from './Button';
+import { requestCamera } from '../utility/helpers';
 
 interface UploaderProps {
     label?: string,
     value?: any,
     onChangeText?: (value: any) => void,
-    error?: string
+    error?: string,
+    readonly?: boolean
 }
 
-const Uploader = ({ label, value, onChangeText, error }: UploaderProps) => {
+const Uploader = ({ label, value, onChangeText, error, readonly }: UploaderProps) => {
   const { colors, theme } = useTheme()
   
   const handlePickImage = () => {
     Alert.alert('Select Image', 'Choose source', [
       {
         text: 'Camera',
-        onPress: () => {
-          launchCamera(
-            { mediaType: 'photo', quality: 0.8 },
-            (response) => handleImageResponse(response)
-          );
+        onPress: async () => {
+          if(await requestCamera()){
+            launchCamera(
+              { mediaType: 'photo', quality: 0.8 },
+              (response) => handleImageResponse(response)
+            );
+            
+          }
         },
       },
       {
@@ -61,11 +66,11 @@ const Uploader = ({ label, value, onChangeText, error }: UploaderProps) => {
   return (
     <View style={styles.container}>
         {label && <Text style={[styles.label, {color: colors.text}]}>{label}</Text>}
-      <Button title="Select Image" onPress={handlePickImage} variant="outline" />
+      <Button title="Select Image" onPress={handlePickImage} variant="outline" disabled={readonly} />
 
       {value && (
         <>
-          <Image source={{ uri: value.uri }} style={styles.imagePreview} />
+          <Image source={{ uri: value.uri ?? value }} style={styles.imagePreview} />
         </>
       )}
     </View>

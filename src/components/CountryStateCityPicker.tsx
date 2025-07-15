@@ -20,58 +20,161 @@ interface LocationPickerProps {
         country?: string,
         state?: string,
         city?: string
+    },
+    readonly?: {
+      country?: boolean,
+      state?: boolean,
+      city?: boolean
     }
 }
 
 
-const CountryStateCityPicker = ({error, onChangeText, value, name}: LocationPickerProps) => {
+const CountryStateCityPicker = ({error, onChangeText, value, name, readonly}: LocationPickerProps) => {
   const [countries, setCountries] = useState([] as any);
   const [states, setStates] = useState([] as any);
   const [cities, setCities] = useState([] as any);
 
-  const [selectedCountry, setSelectedCountry] = useState(value.country);
-  const [selectedState, setSelectedState] = useState(value.state);
-  const [selectedCity, setSelectedCity] = useState(value.city);
+  const [selectedCountry, setSelectedCountry] = useState<any>('');
+  const [selectedState, setSelectedState] = useState<any>('');
+  const [selectedCity, setSelectedCity] = useState<any>('');
 
   const [openCountry, setOpenCountry] = useState(false);
   const [openState, setOpenState] = useState(false);
   const [openCity, setOpenCity] = useState(false);
+  
   const {colors, theme} = useTheme()
 
   useEffect(() => {
-    if(openCountry){
+    const allCountries = Country.getAllCountries().map((c) => ({
+      label: `${c.name}`,
+      value: c.isoCode
+    }));
+    setCountries(allCountries);
+    if(value.country && typeof value.country == "string" && selectedCountry !== value.country){
+      console.log("Setting up country ", value, "all countries ", allCountries)
+      setSelectedCountry((value.country as string).toUpperCase())
+    }
+  }, []);
+  
+  useEffect(() => {
+    if(selectedCountry){
+      const allStates = State.getStatesOfCountry(selectedCountry as string).map((s) => ({
+        label: s.name,
+        value: s.isoCode,
+      }));
+      console.log("All state ", allStates)
+      setStates(allStates && allStates.length !== 0 ? allStates : [{label: 'No State', value: undefined, disabled: true}]);
+      if(value.state && typeof value.state == "string"){
+        setSelectedState((value.state).toUpperCase())
+      }
+    }
+  }, [selectedCountry])
+  
+  useEffect(() => {
+    if(selectedCountry && selectedState){
+      const allCities = City.getCitiesOfState(selectedCountry as string, selectedState as string).map((c) => ({
+        label: c.name,
+        value: c.name,
+      }));
+      console.log("All cities ", allCities)
+      setCities(allCities && allCities.length !== 0 ? allCities : [{label: "No City", value: undefined, disabled: true}]);
+      if(value.city && typeof value.city == "string"){
+        const city = allCities.find((allcity) => allcity.value.toLowerCase() == value.city)
+        if(city){
+          setSelectedCity(city.value)
+        }
+      }
+    }
+  }, [selectedCountry, selectedState])
+
+  // useEffect(() => {
+  //   if (selectedCountry && openState) {
+  //     const allStates = State.getStatesOfCountry(selectedCountry as string).map((s) => ({
+  //       label: s.name,
+  //       value: s.isoCode,
+  //     }));
+  //     setStates(allStates);
+  //     onChangeText(null, 'state');
+  //     setCities([]);
+  //   }
+  // }, [selectedCountry, openState]);
+
+  // useEffect(() => {
+  //   if (selectedCountry && selectedState && openCity) {
+  //     const allCities = City.getCitiesOfState(selectedCountry as string, selectedState as string).map((c) => ({
+  //       label: c.name,
+  //       value: c.name,
+  //     }));
+  //     setCities(allCities);
+  //     onChangeText(null, 'city')
+  //   }
+  // }, [selectedState, openCity]);
+  // console.log("error is here ",   error)
+  
+  const loadCountry = () => {
+    // if(openCountry){
+      
       const allCountries = Country.getAllCountries().map((c) => ({
         label: `${c.name}`,
         value: c.isoCode
       }));
       setCountries(allCountries);
-    }
-  }, [openCountry]);
-
-  useEffect(() => {
-    if (selectedCountry && openState) {
-      const allStates = State.getStatesOfCountry(selectedCountry as string).map((s) => ({
+      onChangeText(null, 'state')
+      onChangeText(null, 'city')
+      setStates([])
+      setCities([])
+    // }
+  }
+  
+  const loadState = (selectedCount: string) => {
+    // if (selectedCountry) {
+      // setStates({
+      //   value: undefined,
+      //   label: "Loading...",
+      //   disabled: true
+      // })
+      if(!selectedCount){
+        setStates([{
+          label: 'Select Country',
+          value: undefined,
+          disabled: true
+        }])
+        return false
+      }
+      console.log("country ", selectedCount)
+      const allStates = State.getStatesOfCountry(selectedCount as string).map((s) => ({
         label: s.name,
         value: s.isoCode,
       }));
-      setStates(allStates);
-      onChangeText(null, 'state');
+      console.log(allStates)
+      setStates(allStates && allStates.length !== 0 ? allStates : [{label: 'No State', value: undefined, disabled: true}]);
+      onChangeText(allStates && allStates.length !== 0 ? null : 'no_state', 'state');
       setCities([]);
+    // }
+  }
+  
+  const loadCity = (selectedCount: string, selectedSta: string) => {
+    
+    if(!selectedCount || !selectedSta){
+      setCities([{
+        label: 'Select Country and State',
+        value: undefined,
+        disabled: true
+      }])
+      return
     }
-  }, [selectedCountry, openState]);
-
-  useEffect(() => {
-    if (selectedCountry && selectedState && openCity) {
-      const allCities = City.getCitiesOfState(selectedCountry as string, selectedState as string).map((c) => ({
+    console.log("Selected cout ", selectedCount, " selected state ", selectedSta)
+      const allCities = City.getCitiesOfState(selectedCount as string, selectedSta as string).map((c) => ({
         label: c.name,
         value: c.name,
       }));
-      setCities(allCities);
-      onChangeText(null, 'city')
-    }
-  }, [selectedState, openCity]);
-  console.log("error is here ", error)
-
+      console.log("All cities ", allCities)
+      setCities(allCities && allCities.length !== 0 ? allCities : [{label: "No City", value: undefined, disabled: true}]);
+      onChangeText(allCities && allCities.length !== 0 ? null : 'no_city', 'city')
+    // }
+  }
+  // console.log("Country error ", error, " values ", value, "readonly", readonly)
+  
   return (
     <View style={styles.container}>
       <Text style={[styles.label, {color: colors.text}]}>Country</Text>
@@ -85,7 +188,15 @@ const CountryStateCityPicker = ({error, onChangeText, value, name}: LocationPick
         zIndex={3000}
         zIndexInverse={1000}
         listMode='MODAL'
-        onChangeValue={(e) => onChangeText(e, 'country')}
+        searchable
+        disabled={readonly?.city}
+        searchPlaceholder='Search Country'
+        onOpen={loadCountry}
+        onChangeValue={(e) => {
+          if(e != value.country){
+            onChangeText(e, "country")
+          }
+        }}
         style={[{
             backgroundColor: theme == 'dark' ? '#232323' : '#FFF',
             borderColor: error && error.country ? colors.error : colors.border,
@@ -108,7 +219,15 @@ const CountryStateCityPicker = ({error, onChangeText, value, name}: LocationPick
             zIndex={2000}
             zIndexInverse={2000}
             listMode='MODAL'
-            onChangeValue={(e) => onChangeText(e, 'state')}
+            searchable
+            disabled={readonly?.state}
+            searchPlaceholder='Search State'
+            onOpen={() => loadState(selectedCountry as string)}
+            onChangeValue={(e) => {
+              if(e != value.state){
+                onChangeText(e, 'state')
+              }
+            }}
             style={[{
                 backgroundColor: theme == 'dark' ? '#232323' : '#FFF',
                 borderColor: error && error.state ? colors.error : colors.border,
@@ -128,11 +247,19 @@ const CountryStateCityPicker = ({error, onChangeText, value, name}: LocationPick
             value={selectedCity}
             setValue={setSelectedCity}
             items={cities}
+            disabled={readonly?.city}
             placeholder="Select city"
             zIndex={1000}
             zIndexInverse={3000}
             listMode='MODAL'
-            onChangeValue={(e) => onChangeText(e, 'city')}
+            searchable
+            searchPlaceholder='Search City'
+            onChangeValue={(e) => {
+              if(e != value.city){
+                onChangeText(e, 'city')
+              }
+            }}
+            onOpen={() => loadCity(selectedCountry as string, selectedState as string)}
             style={[{
                 backgroundColor: theme == 'dark' ? '#232323' : '#FFF',
                 borderColor: error && error.city ? colors.error : colors.border,

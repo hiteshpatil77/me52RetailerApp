@@ -8,6 +8,11 @@ import { AddCustomerScreen } from '../screens/AddCustomerScreen';
 import BarCodeScanner from '../components/Barcode';
 import { useAuth } from '../context/AuthContext';
 import { getItem } from '../services/asyncStorage';
+import ListCustomer from '../screens/ListCustomerScreen';
+import ListOrder from '../screens/ListOrder';
+import AddOrder from '../screens/AddOrder';
+import Test from '../screens/Test';
+import AddNotification from '../screens/AddNotifications';
 // Import your FAQ and Support screens here
 // import { FAQScreen } from '../screens/FAQScreen';
 // import { SupportScreen } from '../screens/SupportScreen';
@@ -18,7 +23,12 @@ export const SCREENS = {
   FAQ: 'FAQ',
   Support: 'Support',
   AddCustomer: 'AddCustomer',
-  Barcode: 'Barcode'
+  Barcode: 'Barcode',
+  ListCustomer: 'ListCustomer',
+  AddOrder: 'AddOrder',
+  ListOrder: 'ListOrder',
+  AddNotification: 'AddNotification',
+  ListNotification: 'ListNotification'
 };
 
 const Stack = createNativeStackNavigator();
@@ -35,8 +45,9 @@ export const AppNavigator = () => {
           const name = userDetails.name
           const token = userDetails.token
           const type = userDetails.type
-          if(name && token && type){
-            settingUsers({name, token, type})
+          const id = userDetails.id
+          if(name && token && type && id){
+            settingUsers({name, token, type, id})
             setIsLoggedIn(true)
           }else{
             setIsLoggedIn(false)
@@ -77,6 +88,10 @@ export const AppNavigator = () => {
             <Stack.Group screenOptions={{headerShown: true}}>
               <Stack.Screen name={SCREENS.AddCustomer} component={AddCustomerScreen}  />
               <Stack.Screen name={SCREENS.Barcode} component={BarCodeScanner} />
+              <Stack.Screen name={SCREENS.ListCustomer} component={ListCustomer}/>
+              <Stack.Screen name={SCREENS.ListOrder} component={ListOrder} />
+              <Stack.Screen name={SCREENS.AddOrder} component={AddOrder} />
+              <Stack.Screen name={SCREENS.AddNotification} component={AddNotification} />
             </Stack.Group>
           </Stack.Group>
         )}
