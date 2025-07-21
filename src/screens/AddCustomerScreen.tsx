@@ -510,7 +510,8 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
     {fekey: "actualPrice", bekey: "actual_price"},
     {fekey: "prepaidPrice", bekey: "down_payment"},
     {fekey: "noOfEmis", bekey: "no_of_emis"},
-    {fekey: "installmentType", bekey: "installment_type"}
+    {fekey: "installmentType", bekey: "installment_type"},
+    {fekey: "loanByCompany", bekey: "ledger"}
   ]
   
   const allowedFieldToEdit = ["name", "phoneNumber"]
