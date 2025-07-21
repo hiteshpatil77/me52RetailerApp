@@ -10,7 +10,7 @@ type CardProps = {
 export const Card = ({children, style}: CardProps) => {
   const {colors} = useTheme();
   return (
-    <View style={[styles.card, {backgroundColor: colors.card, shadowColor: colors.primary}, style]}>
+    <View style={[styles.card, {backgroundColor: colors.card}, style]}>
       {children}
     </View>
   );

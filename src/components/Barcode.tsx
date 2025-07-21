@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   Alert,
   Dimensions,
@@ -19,6 +19,7 @@ import { PressableOpacity } from 'react-native-pressable-opacity'
 import { Button } from './Button'
 import { StatusBarBlurBackground } from '../views/StatusBarBlurBackground'
 import { SCREENS } from '../navigation/AppNavigator'
+import HeaderLeft from './HeaderLeft'
 
 const SCREEN_WIDTH = Dimensions.get('window').width
 const SCREEN_HEIGHT = Dimensions.get('window').height
@@ -54,10 +55,21 @@ export default function BarCodeScanner({ route }: any): React.ReactElement {
   }, [])
 
   useEffect(() => {
+    console.log("Route params ", route.params)
     if (route.params?.key) {
       formName.current = route.params?.key
     }
   }, [route.params])
+  
+  useLayoutEffect(() => {
+      navigation.setOptions({
+        title: 'Barcode Scanner',
+        headerTransparent: true,
+        headerLeft: () => (
+          <HeaderLeft navigation={navigation} />
+        )
+      })
+    }, [navigation])
 
   const device = useCameraDevice('back')
   const isFocused = useIsFocused()
@@ -70,7 +82,7 @@ export default function BarCodeScanner({ route }: any): React.ReactElement {
   const onCodeScanned = useCallback((codes: Code[]) => {
     const value = codes[0]?.value
     if (!value || isShowingAlert.current) return
-
+    
     isShowingAlert.current = true
     navigation.goBack()
     navigation.navigate(SCREENS.AddCustomer, {
@@ -80,13 +92,13 @@ export default function BarCodeScanner({ route }: any): React.ReactElement {
   }, [])
 
   const codeScanner = useCodeScanner({
-    codeTypes: ["code-128", "code-39", "code-93", "codabar", "ean-13", "ean-8", "itf", "upc-e", "upc-a", "qr", "pdf-417", "aztec", "data-matrix"],
+    codeTypes: ["ean-13", "code-128"],
     onCodeScanned,
     regionOfInterest: {
       x: (SCREEN_WIDTH - FRAME_SIZE) / 2,
-      y: (SCREEN_HEIGHT - FRAME_SIZE) / 2,
+      y: (SCREEN_HEIGHT - (FRAME_SIZE - 150)) / 2,
       width: FRAME_SIZE,
-      height: FRAME_SIZE,
+      height: FRAME_SIZE - 150,
     },
   })
 
@@ -166,10 +178,10 @@ const styles = StyleSheet.create({
   },
   overlay: {
     position: 'absolute',
-    top: (SCREEN_HEIGHT - FRAME_SIZE) / 2,
+    top: (SCREEN_HEIGHT - (FRAME_SIZE - 250)) / 2,
     left: (SCREEN_WIDTH - FRAME_SIZE) / 2,
     width: FRAME_SIZE,
-    height: FRAME_SIZE,
+    height: FRAME_SIZE - 250,
     borderWidth: 2,
     borderColor: '#00FF00',
     backgroundColor: 'transparent',

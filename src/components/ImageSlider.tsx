@@ -8,7 +8,7 @@ const sliderWidth = width - 32;
 const sliderHeight = 220;
 const images = [
   { uri: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&h=450' }, // Nature Landscape
-  { uri: 'https://images.unsplash.com/photo-1581093588401-749ff7ddf06f?w=800&h=450' }, // Tech Workspace
+  { uri: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&h=450' }, // Tech Workspace
   { uri: 'https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?w=800&h=450' }, // Cityscape at Night
 ];
 
@@ -32,14 +32,14 @@ export const ImageSlider = () => {
             </View>
           )}
         />
-        <View style={styles.dotsRow}>
+        {/* <View style={styles.dotsRow}>
           {images.map((_, i) => (
             <View
               key={i}
               style={[styles.dot, currentIndex === i && styles.dotActive]}
             />
           ))}
-        </View>
+        </View> */}
       </View>
     </Card>
   );
@@ -61,8 +61,8 @@ const styles = StyleSheet.create({
   imageWrapper: {
     borderRadius: 18,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: '#FFC107',
+    // borderWidth: 1,
+    // borderColor: '#FFC107',
     backgroundColor: 'transparent',
     elevation: 1,
   },

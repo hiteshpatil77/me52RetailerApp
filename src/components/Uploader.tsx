@@ -66,7 +66,7 @@ const Uploader = ({ label, value, onChangeText, error, readonly }: UploaderProps
   return (
     <View style={styles.container}>
         {label && <Text style={[styles.label, {color: colors.text}]}>{label}</Text>}
-      <Button title="Select Image" onPress={handlePickImage} variant="outline" disabled={readonly} />
+      <Button title="Select Image" onPress={handlePickImage} variant="outline_darker" disabled={readonly} />
 
       {value && (
         <>

@@ -1,0 +1,160 @@
+import React, { useEffect, useState } from 'react';
+import { View, StyleSheet, Text } from 'react-native';
+import DropDownPicker, { ValueType } from 'react-native-dropdown-picker';
+import { Country, State, City } from 'country-state-city';
+import { useTheme } from '../theme/ThemeProvider';
+import { borderRadius, boxShadow } from '../styles/styles';
+import CaretDown from "../assets/caret-down.svg"
+import CaretUp from "../assets/caret-up.svg"
+
+
+interface LocationPickerProps {
+    error?: string,
+    onChangeText: (text: any, key: string) => void,
+    value: string,
+    name?: string,
+    readonly?: boolean
+    parentValue: {
+        country?: string,
+        state?: string
+    }
+}
+
+
+const CityPicker = ({error, onChangeText, value, name, readonly, parentValue}: LocationPickerProps) => {
+  const [cities, setCities] = useState([] as any);
+
+  const [selectedCity, setSelectedCity] = useState<any>('');
+
+  const [openCity, setOpenCity] = useState(false);
+  
+  const {colors, theme} = useTheme()
+  
+  useEffect(() => {
+    if(parentValue?.country && parentValue.state){
+      const allCities = City.getCitiesOfState(parentValue.country as string, parentValue.state as string).map((c) => ({
+        label: c.name,
+        value: c.name,
+      }));
+      console.log("All cities ", allCities)
+      if(value && typeof value == "string"){
+        const city = allCities.find((allcity) => allcity.value.toLowerCase() == value)
+        console.log("City value from options ", city)
+        if(city){
+          setSelectedCity(city.value)
+        }
+      }
+      setCities(allCities && allCities.length !== 0 ? allCities : [{label: "No City", value: undefined, disabled: true}]);
+    }
+  }, [parentValue?.country, parentValue?.state])
+
+  // useEffect(() => {
+  //   if (selectedCountry && openState) {
+  //     const allStates = State.getStatesOfCountry(selectedCountry as string).map((s) => ({
+  //       label: s.name,
+  //       value: s.isoCode,
+  //     }));
+  //     setStates(allStates);
+  //     onChangeText(null, 'state');
+  //     setCities([]);
+  //   }
+  // }, [selectedCountry, openState]);
+
+  // useEffect(() => {
+  //   if (selectedCountry && selectedState && openCity) {
+  //     const allCities = City.getCitiesOfState(selectedCountry as string, selectedState as string).map((c) => ({
+  //       label: c.name,
+  //       value: c.name,
+  //     }));
+  //     setCities(allCities);
+  //     onChangeText(null, 'city')
+  //   }
+  // }, [selectedState, openCity]);
+  // console.log("error is here ",   error)
+
+  
+  const loadCity = (selectedCount: string, selectedSta: string) => {
+    
+    if(!selectedCount || !selectedSta){
+      setCities([{
+        label: 'Select Country and State',
+        value: undefined,
+        disabled: true
+      }])
+      return
+    }
+    console.log("Selected cout ", selectedCount, " selected state ", selectedSta)
+      const allCities = City.getCitiesOfState(selectedCount as string, selectedSta as string).map((c) => ({
+        label: c.name,
+        value: c.name,
+      }));
+      console.log("All cities ", allCities)
+      setCities(allCities && allCities.length !== 0 ? allCities : [{label: "No City", value: undefined, disabled: true}]);
+      onChangeText(allCities && allCities.length !== 0 ? null : 'no_city', 'city')
+    // }
+  }
+  // console.log("Country error ", error, " values ", value, "readonly", readonly, parentValue)
+  
+  return (
+    <View style={styles.container}>
+          <DropDownPicker
+            open={openCity}
+            setOpen={setOpenCity}
+            value={selectedCity}
+            setValue={setSelectedCity}
+            items={cities}
+            disabled={readonly}
+            placeholder="Select city"
+            placeholderStyle={{color: colors.textDarker}}
+            zIndex={1000}
+            zIndexInverse={3000}
+            listMode='MODAL'
+            searchable
+            searchPlaceholder='Search City'
+            onChangeValue={(e) => {
+              if(e != value){
+                onChangeText(e, 'city')
+              }
+            }}
+            ArrowDownIconComponent={() => (
+              <CaretDown/>
+            )}
+            ArrowUpIconComponent={() => (
+              <CaretUp/>
+            )}
+            arrowIconContainerStyle={{
+              marginRight: 20,
+             }}
+            onOpen={() => loadCity(parentValue?.country as string, parentValue?.state as string)}
+            style={[{
+                backgroundColor: theme == 'dark' ? '#232323' : '#FFF',
+                // borderColor: error && error.city ? colors.error : colors.border,
+                // shadowColor: theme === 'dark' ? colors.primary : undefined,
+                borderWidth: 0,
+                // marginBottom: 10
+              }, boxShadow, borderRadius]}
+          />
+          {error && <Text style={[{color: colors.error}]}>{error}</Text>}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    zIndex: 100,
+    // minHeight: 100
+    marginBottom: 20
+  },
+  label: {
+    fontSize: 15,
+    marginBottom: 6,
+    fontWeight: '600',
+  },
+  codeText: {
+    marginTop: 20,
+    fontSize: 16,
+    fontWeight: '600',
+  },
+});
+
+export default CityPicker;

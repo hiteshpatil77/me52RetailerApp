@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, Alert, FlatList, Modal, ActivityIndicator } from 'react-native';
 // import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 // import ""
@@ -18,8 +18,8 @@ import { CountryCode, getCountryCallingCode, parsePhoneNumberFromString } from '
 import { SCREENS } from '../navigation/AppNavigator';
 import Loader from '../components/Loader';
 import Overlay from '../components/Overlat';
-import { getCountryCodeFromCallCode } from '../utility/helpers';
-
+import { getCountryCodeFromCallCode, isValidIMEI } from '../utility/helpers';
+import HeaderLeft from '../components/HeaderLeft';
 // type AddCustomerScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
 // type AddCustomerScreenRouteProp = RouteProp<RootStackParamList, 'Home'>;
 
@@ -219,33 +219,33 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
       type: "countrySelection",
       key: "country",
       required: true,
-      value: {
-        country: "",
-            state: "",
-          city: "",
-      },
-      errors: {
-        country: "",
-        state: "",
-        city: ""
-      }
+      value: "",
+      errors: ""
     },
-    // {
-    //   name: "state",
-    //   label: "State",
-    //   key: "state",
-    //   required: true,
-    //   value: "",
-    //   errors: ""
-    // },
-    // {
-    //   name: "city",
-    //   label: "City",
-    //   key: "city",
-    //   required: true,
-    //   value: "",
-    //   errors: ""
-    // },
+    {
+      type: "twoColumn",
+      key: "stateCity",
+      component: [
+        {
+          name: "state",
+          label: "State",
+          key: "state",
+          required: true,
+          type: "stateSelection",
+          value: "",
+          errors: ""
+        },
+        {
+          name: "city",
+          label: "City",
+          key: "city",
+          required: true,
+          type: "citySelection",
+          value: "",
+          errors: ""
+        },
+      ]
+    },
         {
       name: "pincode",
       label: "Pincode",
@@ -296,7 +296,7 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
       type: "barcode",
       key: "imei1",
       required: true,
-      readonly: false,
+      readonly: true,
       iconReadonly: false,
       value: "",
       errors: ""
@@ -306,8 +306,8 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
       label: "IMEI 2",
       type: "barcode",
       key: "imei2",
-      required: true,
-      readonly: false,
+      required: false,
+      readonly: true,
       iconReadonly: false,
       value: "",
       errors: ""
@@ -322,67 +322,74 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
       multiple: false,
       listModal: "MODAL",
       search: true,
-      apiDetails: {},
-      value: "",
-      errors: ""
-    },
-    {
-      name: "keyType",
-      label: "Key Type",
-      type: "dropdown",
-      key: "keyType",
-      options: [],
-      required: true,
-      multiple: false,
-      apiDetails: { key: "keyType" },
-      value: "",
-      errors: ""
-    },
-    {
-      name: "loanCreatedDate",
-      label: "Loan Created Date",
-      type: "date",
-      key: "loanCreatedDate",
-      required: true,
-      value: Math.floor(Date.now() / 1000),
-      errors: ""
-    },
-    {
-      name: "emiDate",
-      label: "EMI Date",
-      type: "date",
-      key: "emiDate",
-      required: true,
-      value: Math.floor(Date.now() / 1000),
-      errors: ""
-    },
-    {
-      name: "actualPrice",
-      label: "Actual Price",
-      type: "number",
-      key: "actualPrice",
-      required: true,
-      value: "",
-      errors: ""
-    },
-    {
-      name: "prepaidPrice",
-      label: "Prepaid Price",
-      type: "number",
-      key: "prepaidPrice",
-      required: true,
-      value: "",
-      errors: ""
-    },
-    {
-      name: "loanPrice",
-      label: "Loan Price",
-      type: "number",
-      key: "loanPrice",
-      required: true,
-      value: "",
-      errors: ""
+      apiDetails: {
+        key: "ledger"
       },
+      value: "",
+      errors: ""
+    },
+    {
+      type: "twoColumn",
+      key: "keyTypeLoanCreatedDate",
+      component: [
+        {
+          name: "keyType",
+          label: "Key Type",
+          type: "dropdown",
+          key: "keyType",
+          options: [],
+          required: true,
+          multiple: false,
+          search: true,
+          listModal:  "MODAL",
+          apiDetails: { key: "keyType" },
+          value: "",
+          errors: ""
+        },
+        {
+          name: "emiDate",
+          label: "EMI Date",
+          type: "date",
+          key: "emiDate",
+          required: true,
+          value: Math.floor(Date.now() / 1000),
+          errors: ""
+        },
+      ]
+    },
+    {
+      type: "twoColumn",
+      key: "actualAndDownPayment",
+      component: [
+        {
+          name: "actualPrice",
+          label: "Actual Price",
+          type: "number",
+          key: "actualPrice",
+          required: true,
+          value: "",
+          errors: ""
+        },
+        {
+          name: "prepaidPrice",
+          label: "Down Payment",
+          type: "number",
+          key: "prepaidPrice",
+          required: true,
+          value: "",
+          errors: ""
+        },
+      ]
+    },
+    // {
+    //   name: "loanPrice",
+    //   label: "Loan Price",
+    //   type: "number",
+    //   key: "loanPrice",
+    //   required: true,
+    //   value: "",
+    //   errors: ""
+    //   },
     {
       name: "installmentType",
       label: "Installment Type",
@@ -401,46 +408,60 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
     },
     {
       name: "noOfEmis",
-      label: "No. of EMI",
+      label: "Number of Installment",
       type: "number",
       key: "noOfEmis",
       required: true,
       value: "",
-      errors: ""
+      errors: "",
+      showIcon: true
+     },
+     {
+      key: "photoLibrary",
+      type: "twoColumn",
+      component: [
+        {
+          name: "customerPhoto",
+          label: "Customer",
+          type: "file",
+          accept: "image/*",
+          key: "customerPhoto",
+          required: true,
+          value: "",
+          errors: "",
+          width: "90%",
+          height: 70
+        },
+        {
+          name: "idProof1Photo",
+          label: "ID Proof 1",
+          type: "file",
+          accept: "image/*",
+          key: "idProof1Photo",
+          required: true,
+          value: "",
+          errors: "",
+          width: "90%",
+          height: 70
+        },
+        {
+          name: "idProof2Photo",
+          label: "ID Proof 2",
+          type: "file",
+          accept: "image/*",
+          key: "idProof2Photo",
+          required: true,
+          value: "",
+          errors: "",
+          width: "90%",
+          height: 70
+        },
+        
+      ]
      },
     {
-      name: "customerPhoto",
-      label: "Customer Photo",
-      type: "file",
-      accept: "image/*",
-      key: "customerPhoto",
-      required: true,
-      value: "",
-      errors: ""
-    },
-    {
-      name: "idProof1Photo",
-      label: "ID Proof 1 Photo",
-      type: "file",
-      accept: "image/*",
-      key: "idProof1Photo",
-      required: true,
-      value: "",
-      errors: ""
-    },
-    {
-      name: "idProof2Photo",
-      label: "ID Proof 2 Photo",
-      type: "file",
-      accept: "image/*",
-      key: "idProof2Photo",
-      required: true,
-      value: "",
-      errors: ""
-    },
-    {
       name: "signature",
-      label: "Sign",
+      label: "Signature",
       type: "signaturePad",
       key: "signature",
       required: true,
@@ -454,7 +475,8 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
       key: "termsAndConditions",
       required: true,
       value: "",
-      errors: ""
+      errors: "",
+      terms: true
     },
   ];
   
@@ -484,13 +506,10 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
     {fekey: "loan.id_proof", bekey: "id_proof"},
     {fekey: "loan.photo", bekey: "photo"},
     {fekey: "termsAndConditions", bekey: "terms_and_conditions"},
-    {fekey: "loanCreatedDate", bekey: "loan_date"},
-    {fekey: "emiDate", bekey: "emi_date"},
+    {fekey: "emiDate", bekey: "emi_start_date"},
     {fekey: "actualPrice", bekey: "actual_price"},
     {fekey: "prepaidPrice", bekey: "down_payment"},
-    {fekey: "loan_price", bekey: "loan_price"},
     {fekey: "noOfEmis", bekey: "no_of_emis"},
-    {fekey: "loanPrice", bekey: "loan_price"},
     {fekey: "installmentType", bekey: "installment_type"}
   ]
   
@@ -500,7 +519,30 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
     let mounted = true
     console.log("Return to screen with params ", route.params)
     if(route.params?.value && route.params?.key){
-      setForm((prev: any) => ({...prev, [route.params.key]: route.params.value}))
+      const findField = formFieldStructure.find((ffS) => ffS.key === route.params?.key)
+      if(findField){
+        if(!isValidIMEI(route.params.value)){
+          setErrors((prev: any) => ({...prev, [route.params?.key]: `${findField.label} is invalid`}))
+        }else{
+          setErrors((prev: any) => ({...prev, [route.params?.key]: null}))
+        }
+        
+        setFormFieldStructure((prev: any) => {
+          const index = prev.findIndex((p: any) => p.key === route.params?.key)
+          
+          if(index === -1) return prev
+          
+          const updated = [...prev]
+          let updatedIndex = updated[index]
+          updatedIndex = {...updatedIndex, value: route.params?.value}
+          
+          updated[index] = updatedIndex
+          
+          return updated
+        })
+      }else{
+        Alert.alert('Error', 'Some error occured')
+      }
     }
     
     if(route.params?.data && route.params?.value){
@@ -508,6 +550,13 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
         //Call Add API
         console.log("Calling load customer api")
         setScreen(route.params?.value)
+        navigation.setOptions({
+          title: 'Edit Customer Form',
+          headerTransparent: true,
+          headerLeft: () => (
+            <HeaderLeft navigation={navigation} />
+          )
+        })
         loadCustomerDetails(route.params?.data, mounted)
         
       }
@@ -517,6 +566,16 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
     }
   }, [route.params])
   
+  
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      title: 'Create Customer Form',
+      headerTransparent: true,
+      headerLeft: () => (
+        <HeaderLeft navigation={navigation} />
+      )
+    })
+  }, [navigation])
   
   // Field configs for each step
   const stepFields = [
@@ -616,6 +675,18 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
        }
        formStructure = formStructure.filter((formStruct) => formStruct.key !== "termsAndConditions")
        formStructure.forEach((formS) => {
+        if(formS.component){
+          formS.component.forEach((formSComp: any) => {
+            if(allowedFieldToEdit.includes(formSComp.key)){
+              formSComp["readonly"] = false
+            }else if(formSComp.type == "barcode"){
+              formSComp["iconReadonly"] = true
+            }
+            else {
+              formSComp["readonly"] = true
+            }
+          })
+        }
         if(allowedFieldToEdit.includes(formS.key)){
           formS["readonly"] = false
         }else if(formS.type == "barcode"){
@@ -624,8 +695,13 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
         else {
           formS["readonly"] = true
         }
-        if(formS.key === "country"){
-          formS.value = { country: formDetails['country'], state: formDetails['state'], city: formDetails['city'] } 
+        // if(formS.key === "country"){
+        //   formS.value = { country: formDetails['country'], state: formDetails['state'], city: formDetails['city'] } 
+        // }else
+        if(formS.component){
+          for(let formScomp of formS.component){
+            formScomp.value = formDetails[formScomp.key]
+          }
         }else if(formS.key === "phoneNumber"){
           formS.value = {countryCode: formDetails["countryCode"], phoneNumber: formDetails["phoneNumber"]}
         }else if(formS.key === "alternateNumber"){
@@ -652,7 +728,11 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
         if(typeof formF.value === "object" && !["customerPhoto", "idProof1Photo", "idProof2Photo", "signature"].includes(formF.key)){
           console.log("Add customer formFFF ", formF)
           form = {...form, ...formF.value}
-        }else{
+        }else if(formF.component){
+          for(let formFcomp of formF.component){
+            form[formFcomp.key] = formFcomp.value
+          }
+        } else{
           form[formF.key] = formF.value
         }
       }
@@ -688,6 +768,15 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
           }
         }
         
+        // if(["imei1", "imei2"].includes(formField.key)){
+        //   if(!isValidIMEI(form[formField.key])){
+        //     setErrors((prev: any) => ({...prev, [formField.key]: `${formField.label} is not valid`}))
+        //     err = true
+        //   }else{
+        //     setErrors((prev: any) => ({...prev, [formField.key]: null}))
+        //   }
+        // }
+        
       }
       console.log("Error status ", err)
       if(err) return
@@ -701,6 +790,7 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
           }
         }
       }
+      console.log("Form value final on submit ", form)
       // if (validateStep()) {
       setStatus("LOADING")
       //Upload id photo 1
@@ -721,9 +811,9 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
       // console.log("Signatur blob ", signatureBlob)
       const signatureBlob = (form['signature'] as unknown as string).replace(/^data:image\/\w+;base64,/, '');
       const signatureFile = {
-        uri: `data:image/jpeg;base64,${signatureBlob}`, // might not work with fetch
-        fileName: `${form['name']}.jpg`,
-        type: 'image/png',
+        path: `data:image/jpeg;base64,${signatureBlob}`, // might not work with fetch
+        filename: `${form['name']}.jpg`,
+        mime: 'image/png',
       }
       const signatureUpload = await uploadCustomerProof({file: signatureFile as unknown as File}, users.token)
       if(signatureUpload){
@@ -772,7 +862,7 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
       //Create loan
       const addLoanData: Record<string, any> = {}
       for(let l_data of loan_data){
-        if(l_data['bekey'] === 'emi_date' || l_data['bekey'] === 'loan_date'){
+        if(l_data['bekey'] === 'emi_start_date' || l_data['bekey'] === 'loan_date'){
           const date = form[l_data['fekey'] as keyof typeof form]
           const dateObj = new Date((date as number) * 1000)
           addLoanData[l_data['bekey']] = `${dateObj.getFullYear().toString().padStart(2, "0")}-${(dateObj.getMonth() + 1).toString().padStart(2, "0")}-${dateObj.getDate().toString().padStart(2, "0")}`
@@ -781,6 +871,7 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
         }
       }
       addLoanData['device'] = deviceAdded.data._id
+      addLoanData["loan_price"] = Number(addLoanData["actual_price"]) - Number(addLoanData["down_payment"])
       console.log("Add loan data ", addLoanData)
       const loanAdded = await addLoan({data: addLoanData}, users.token)
       console.log("Add loan data ", loanAdded)
@@ -833,11 +924,12 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
   return (
     <View style={styles.root}>
       {(status === "LOADING" && screen == "update") && <Loader center={true} />}
-      {(status === "SUCCESS" || screen == "add") && <Card style={styles.card}>
-        <View style={styles.headerRow}>
+      {(status === "SUCCESS" || screen == "add") && 
+      <View style={styles.card}>
+        {/* <View style={styles.headerRow}>
           <Icon name={steps[step].icon} size={28} color={colors.primary} style={{ marginRight: 8 }} />
           <Text variant="heading" style={styles.headerText}>{steps[step].label}</Text>
-        </View>
+        </View> */}
         {(status === "LOADING" && screen == "add") && (
           // <Modal
           //   transparent={true}
@@ -868,17 +960,18 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
             </View> */}
         {/* </ScrollView> */}
         <View style={styles.buttonRow}>
-          <Button variant="secondary" title="Reset Form" onPress={handleReset} style={styles.btn} />
+          {/* <Button variant="secondary" title="Reset Form" onPress={handleReset} style={styles.btn} /> */}
           {/* {step > 0 && (
             <Button variant="neutral" title="Previous" onPress={handlePrev} style={styles.btn} />
           )}
           {step < 3 ? (
             <Button variant="primary" title="Next" onPress={handleNext} style={styles.btn} />
           ) : ( */}
-            <Button variant="primary" title="Submit" onPress={handleSubmit} style={styles.btn} />
+            <Button variant="darker" title="Submit" onPress={handleSubmit} style={styles.btn} />
           {/* )} */}
         </View>
-      </Card>}
+      </View>
+      }
     </View>
   );
 };
@@ -888,6 +981,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    marginTop: 70
     // backgroundColor: '#FFF8E1',
     // padding: 12,
   },
@@ -895,11 +989,11 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     maxWidth: 420,
-    padding: 18,
-    borderRadius: 20,
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 2,
+    padding: 25,
+    // borderRadius: 20,
+    // shadowOpacity: 0.08,
+    // shadowRadius: 8,
+    // elevation: 2,
   },
   headerRow: {
     flexDirection: 'row',

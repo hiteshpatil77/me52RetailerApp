@@ -5,12 +5,13 @@
  * @format
  */
 
-
+import 'react-native-gesture-handler';
 import {ImageBackground, StatusBar, StyleSheet, useColorScheme} from 'react-native';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {ThemeProvider} from './src/theme/ThemeProvider';
 import { AppNavigator } from './src/navigation/AppNavigator';
 import AuthProvider from './src/context/AuthContext';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
@@ -21,8 +22,10 @@ function App() {
         <GestureHandlerRootView style={{ flex: 1 }}>
           <ThemeProvider>
             <AuthProvider>
-              <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-              <AppNavigator /> 
+              <BottomSheetModalProvider>
+                <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
+                <AppNavigator /> 
+              </BottomSheetModalProvider>
             </AuthProvider>
           </ThemeProvider>
         </GestureHandlerRootView>

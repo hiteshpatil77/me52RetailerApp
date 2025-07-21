@@ -33,6 +33,7 @@ const axiosWrapper = (token: string) => {
                 ...options,
                 ...config
             } 
+            console.log("Data and url ", data, url)
             return axios.post(`${API_URL}${url}`, data, {
                 headers: options
             })
@@ -76,13 +77,13 @@ const axiosWrapper = (token: string) => {
             
             const formData = new FormData()
             formData.append('file', {
-                uri: data.file.uri,
-                type: data.file.type,
-                name:data.file.fileName
+                uri: data.file.path,
+                type: data.file.mime,
+                name:data.file.filename
             })
-            formData.append('filename', (data.file as any).fileName)
+            formData.append('filename', (data.file as any).filename)
             
-            console.log("Form data is here ", formData)
+            console.log("Form data is here ", formData, " url is here ", `${API_URL}${url}`)
             
             options = {
                 ...options,
@@ -93,6 +94,7 @@ const axiosWrapper = (token: string) => {
                 headers: options
             })
         } catch (error) {
+            console.log("Fileupload error is here ", error)
             throw error
         }
     }

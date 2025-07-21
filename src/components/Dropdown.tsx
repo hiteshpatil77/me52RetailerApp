@@ -5,7 +5,10 @@ import { useCallback, useState } from "react"
 import { getkeys } from "../services/keys"
 import { useAuth } from "../context/AuthContext"
 import Icon from "react-native-vector-icons/MaterialCommunityIcons"
-
+import { borderRadius, boxShadow } from "../styles/styles"
+import CaretDown from "../assets/caret-down.svg"
+import CaretUp from "../assets/caret-up.svg"
+import { fetchLedger } from "../services/ledger"
 interface DropdownProps {
     label?: string,
     error?: string,
@@ -17,12 +20,13 @@ interface DropdownProps {
     listModal?: "MODAL" | "SCROLLVIEW",
     search?: boolean,
     apiDetails?: Record<string, any>,
-    readonly?: boolean
+    readonly?: boolean,
+    placeholder?: string
 }
 
 type API_STATUS = "LOADING" | "SUCCESS" | "ERROR"
 
-const Dropdown = ({label, error, onChangeText, value, options, multiple, style, listModal, search, apiDetails, readonly}: DropdownProps) => {
+const Dropdown = ({label, error, onChangeText, value, options, multiple, style, listModal, search, apiDetails, readonly, placeholder}: DropdownProps) => {
     const [open, setOpen] = useState(false)
     const [selectedValue, setSelectedValue] = useState(value)
     const [items, setItems] = useState(options)
@@ -33,6 +37,81 @@ const Dropdown = ({label, error, onChangeText, value, options, multiple, style, 
     const [apiStatus, setApiStatus] = useState<API_STATUS>("SUCCESS")
     const {colors, theme } = useTheme()
     const { users } = useAuth()
+    
+    const loadKeyType = async () => {
+      try {
+        const response = await getkeys(users.token)
+            
+        const keyData = response.data
+        const items = []
+        for(let keyD of keyData){
+          const obj = {
+            value: keyD._id,
+            label: `${keyD.keytype.name} (${keyD.count})`,
+            key: keyD._id,
+            metadata: [
+               {name: 'Location Tracking', active: keyD.keytype.location_tracking},
+              {name: 'SIM Tracking', active: keyD.keytype.sim_tracking},
+              {name: 'EMI Notification', active: keyD.keytype.emi_notification},
+              {name: 'Marketing Notification', active: keyD.keytype.marketing_notification},
+               {name: 'Video Notification', active: keyD.keytype.video_notification}
+            ]
+          }
+          items.push(obj)
+        }
+        setItems(items)
+        setApiStatus("SUCCESS")
+      } catch (error) {
+        console.log("Error while loading keytypes ", error)
+        setItems([{
+          value: undefined,
+          label: 'Error occurred',
+          disabled: true
+        }])
+        setApiStatus("ERROR")
+      }
+    }
+    
+    const loadLedger = async () => {
+      try {
+        const apiData = {
+          pageno: 1,
+          pagesize: 10,
+          sort: 'name',
+          sortDirection: -1
+        }
+        
+        const response = await fetchLedger(apiData, users.token)
+        
+        if(response && response.success){
+          const items = []
+          for(let ledger of response.data){
+            items.push({
+              value: ledger._id,
+              label: ledger.name
+            })
+          }
+          setItems(items)
+          setApiStatus("SUCCESS")
+        }else{
+          setItems([{
+            value: undefined,
+            label: 'No Data',
+            disabled: true
+          }])
+          setApiStatus("ERROR")
+        }
+        
+      } catch (error) {
+        console.log("Error while loading ledger ", error)
+        setItems([{
+          value: undefined,
+          label: 'Error occurred',
+          disabled: true
+        }])
+        setApiStatus("ERROR")
+      }
+    }
     
     const loadData = useCallback(async () => {
       //Call api and load data
@@ -48,28 +127,17 @@ const Dropdown = ({label, error, onChangeText, value, options, multiple, style, 
               disabled: true,
             },
           ]);
-          if(apiDetails.key && apiDetails.key == "keyType"){
-            const response = await getkeys(users.token)
-            
-            const keyData = response.data
-            const items = []
-            for(let keyD of keyData){
-              const obj = {
-                value: keyD._id,
-                label: `${keyD.keytype.name} (${keyD.count})`,
-                key: keyD._id,
-                metadata: [
-                   {name: 'Location Tracking', active: keyD.keytype.location_tracking},
-                  {name: 'SIM Tracking', active: keyD.keytype.sim_tracking},
-                  {name: 'EMI Notification', active: keyD.keytype.emi_notification},
-                  {name: 'Marketing Notification', active: keyD.keytype.marketing_notification},
-                   {name: 'Video Notification', active: keyD.keytype.video_notification}
-                ]
-              }
-              items.push(obj)
+          if(apiDetails.key){
+            switch (apiDetails.key) {
+              case "keyType":
+                await loadKeyType()
+                break;
+              case "ledger":
+                await loadLedger()
+                break
+              default:
+                break;
             }
-            setItems(items)
-            setApiStatus("SUCCESS")
           }else{
             setTimeout(() => {
               const options = [
@@ -167,7 +235,8 @@ const Dropdown = ({label, error, onChangeText, value, options, multiple, style, 
                items={items}
                setItems={setItems} 
                value={selectedValue as any}
-               placeholder={`Select ${label}`}
+               placeholder={placeholder}
+               placeholderStyle={{color: colors.textDarker}}
                open={open}
                setOpen={setOpen}
                setValue={setSelectedValue}
@@ -176,21 +245,31 @@ const Dropdown = ({label, error, onChangeText, value, options, multiple, style, 
                multiple={multiple}
                listMode={listModal ?? "SCROLLVIEW"}
                searchable={search}
-               searchPlaceholder={`Search ${label}`}
+               searchPlaceholder={`Search ${placeholder}`}
                onChangeValue={(e) => {
                 if(e != value) handleOnChange(e)
                 }}
                onOpen={loadData}
                disabled={readonly}
+               ArrowDownIconComponent={() => (
+                  <CaretDown/>
+               )}
+               ArrowUpIconComponent={() => (
+                <CaretUp/>
+               )}
+               arrowIconContainerStyle={{
+                marginRight: 20,
+               }}
                ActivityIndicatorComponent={() => <ActivityIndicator size={36}/>}
                style={[{
                 backgroundColor: theme == 'dark' ? '#232323' : '#FFF',
-                borderColor: error ? colors.error : colors.border,
-                shadowColor: theme === 'dark' ? colors.primary : undefined,
-                borderWidth: 1.5,
-                marginBottom: 10,
+                // borderColor: error ? colors.error : colors.border,
+                // shadowColor: theme === 'dark' ? colors.primary : undefined,
+                borderWidth: 0,
+                height: 51,
+                // marginBottom: 10,
                 // zIndex: 3000
-              }]}
+              }, boxShadow, borderRadius]}
               dropDownContainerStyle={[{position: 'relative', top: 0, maxHeight: 200}]}
             />
             { (showFeatures.show && showFeatures.data) &&  (

@@ -1,0 +1,40 @@
+import axiosWrapper from "./axiosWrapper"
+
+export const addNotificationService = async (apiData: any, token?: string) => {
+    try {
+        
+        const addUrl = "schedulednotification/add"
+        const response = await axiosWrapper(token as any).post(addUrl, {data: apiData})
+        
+        if(response && response.data && response.data.success){
+            return response.data
+        }else{
+            throw { name: "AddNotification", message: response.data}
+        }
+        
+    } catch (error) {
+        throw error
+    }
+}
+
+export const getNotifications = async (apiData: any, token?: string, applyf?: any) => {
+    try {
+        
+        let listUrl = `schedulednotification/filteredList?pageno=${apiData.pageno}&pagesize=${apiData.pagesize}&sort=${apiData.sort}&sortdirection=${apiData.sortDirection}`
+        
+        if(apiData.search){
+           listUrl += `${listUrl}&search=${apiData.search}` 
+        }
+        
+        const response = await axiosWrapper(token as string).get(listUrl)
+        
+        if(response && response.data && response.data.success){
+            return response.data
+        }else{
+            throw { name: "ListNotification", message: response.data}
+        }
+        
+    } catch (error) {
+        throw error
+    }
+}

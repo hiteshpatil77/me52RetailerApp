@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext"
 import { Card } from "../components/Card"
 import { getlistOrder } from "../services/orders"
 import NoDataFound from "../components/NoDataFound"
+import Loader from "../components/Loader"
 
 type STATUS = "LOADING" | "SUCCESS" | "ERROR" | "NO_DATA"
 
@@ -22,7 +23,7 @@ const ListOrder = ({route, navigation}: any) => {
     })
     const [status, setStatus] = useState<STATUS>("NO_DATA")
     
-    const fetchCustomer = async (mounted: boolean) => {
+    const fetchOrder = async (mounted: boolean) => {
         if(mounted){
             setStatus("LOADING")
             try {
@@ -50,11 +51,25 @@ const ListOrder = ({route, navigation}: any) => {
     
     useEffect(() => {
         let mounted = true
-        fetchCustomer(mounted)
+        fetchOrder(mounted)
         return () => {
             mounted = false
         }
     }, [])
+    
+    const handleLoadMore = () => {
+        if(status !== "LOADING"){
+            setListOrder((prev) => ({...prev, pageno: prev.pageno + 1}))
+            fetchOrder(true)
+        }
+    }
+    
+    const renderFooter = () => {
+        if(status === "LOADING"){
+            return <Loader/>
+        }
+        return null
+    }
     
     const renderItems = ({item}: any) => {
         return (
@@ -94,6 +109,9 @@ const ListOrder = ({route, navigation}: any) => {
                             data={listOrder.data}
                             renderItem={renderItems}
                             keyExtractor={(item) => item._id}
+                            onEndReachedThreshold={0.8}
+                            onEndReached={handleLoadMore}
+                            ListFooterComponent={renderFooter}
                         />
                     </View>
                 ))

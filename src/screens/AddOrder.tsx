@@ -145,8 +145,7 @@ const AddOrder = ({route, navigation}: any) => {
                 </View>}
             </View>
             <View style={styles.buttonRow}>
-                <Button variant="secondary" title="Reset Form" onPress={handleReset} style={styles.btn} />
-                <Button variant="primary" title="Submit" onPress={handleSubmit} style={styles.btn} />
+                <Button variant="darker" title="Submit" onPress={handleSubmit} style={styles.btn} />
             </View>
         </View>
     )

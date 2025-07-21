@@ -19,9 +19,9 @@ const Overlay = ({
       style={[
         StyleSheet.absoluteFillObject,
         {
-          backgroundColor,
           opacity,
           zIndex,
+          flex: 1, justifyContent: "center", backgroundColor: "rgba(0,0,0,0.4)", padding: 20
         },
       ]}
     >

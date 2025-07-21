@@ -1,9 +1,12 @@
 import React from 'react';
-import {View, StyleSheet, TouchableOpacity, TextStyle} from 'react-native';
+import {View, StyleSheet, TouchableOpacity, TextStyle, Image} from 'react-native';
 import {Card} from './Card';
 import {Text} from './Text';
 import {useTheme} from '../theme/ThemeProvider';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import Dot from './Dot';
+import { Button } from './Button';
+import CircularChart from './CricularChart';
 
 interface KeyInfoCardProps {
   totalAmount: number;
@@ -23,16 +26,51 @@ export const KeyInfoCard = ({
     <View style={styles.wrapper}>
       <Card style={styles.card}>
         {/* Top Row */}
+        <View style={[styles.container]}>
         <View style={styles.topRow}>
           <View style={styles.labelRow}>
-            <Icon name="key-variant" size={22} color={colors.primary} style={{marginRight: 6}} />
-            <Text variant="body" style={styles.label}>KEYS</Text>
+            <Image source={require("../assets/key_dashboard.png")} style={{marginRight: 6}} />
+            <Text variant="body" style={styles.label}>Keys</Text>
           </View>
-          <Text variant="body" style={[styles.totalLabel, {color: colors.primary}]}>TOTAL: <Text style={[{fontWeight: 'bold'} as TextStyle]}>₹{totalAmount.toLocaleString()}</Text></Text>
         </View>
         {/* Middle Grid */}
         <View style={styles.statsRow}>
-          <View style={[styles.statBlock, {backgroundColor: theme === 'dark' ? '#232323' : '#FFF8E1', borderColor: '#43A047'}]}>
+          <View>
+            <View style={[styles.dotContainer, {justifyContent: 'space-between', width: 100, marginBottom: 10}]}>
+              {/* Active */}
+              <View>
+                <View style={[styles.dotContainer]}>
+                  <Dot color={colors.mediumOrange}/>
+                  <Text variant='caption' style={{marginLeft: 10}}>{stats.used}</Text>
+                </View>
+                <Text style={[styles.fontSize10]}>Used</Text>
+              </View>
+              {/* Inactive */}
+              <View>
+                <View style={[styles.dotContainer]}>
+                  <Dot color={colors.darkerOrange}/>
+                  <Text variant='caption' style={{marginLeft: 10}}>{stats.unused}</Text>
+                </View>
+                <Text style={[styles.fontSize10]}>Unused</Text>
+              </View>
+            </View>
+            <View style={[styles.dotContainer, {justifyContent: 'space-between', width: 100}]}>
+              {/* Active */}
+              <View>
+                <View style={[styles.dotContainer]}>
+                  <Dot color={colors.mediumOrange}/>
+                  <Text variant='caption' style={{marginLeft: 10}}>{stats.expiral}</Text>
+                </View>
+                <Text style={[styles.fontSize10]}>Expired</Text>
+              </View>
+            </View>
+          </View>
+          <CircularChart data={[
+                { value: 3760, color: '#EA7600' },  // 47%
+                { value: 3200, color: '#FF8F1C' },  // 40%
+                { value: 1840, color: '#FFA850' },  // 23%
+              ]}/>
+          {/* <View style={[styles.statBlock, {backgroundColor: theme === 'dark' ? '#232323' : '#FFF8E1', borderColor: '#43A047'}]}>
             <Icon name="key-outline" size={20} color={'#43A047'} />
             <Text variant="caption" style={[styles.statLabel, {color: '#43A047'}]}>Unused</Text>
             <Text variant="heading" style={styles.statValue}>{stats.unused}</Text>
@@ -46,19 +84,22 @@ export const KeyInfoCard = ({
             <Icon name="key-remove" size={20} color={'#D32F2F'} />
             <Text variant="caption" style={[styles.statLabel, {color: '#D32F2F'}]}>Expiral</Text>
             <Text variant="heading" style={styles.statValue}>{stats.expiral}</Text>
-          </View>
+          </View> */}
         </View>
         {/* Separator */}
-        <View style={[styles.separator, {backgroundColor: colors.border}]} />
+        {/* <View style={[styles.separator, {backgroundColor: colors.border}]} /> */}
         {/* Bottom Row */}
         <View style={styles.bottomRow}>
-          <TouchableOpacity onPress={onManageKey} style={styles.bottomBtn}>
+          <Button variant='darker' onPress={onManageKey} title='Order Keys' style={{width: 100, marginRight: 12}} smaller={true} />
+          <Button variant='outline_darker' onPress={onOrderKey} title='Manage Keys' style={{width: 120, marginRight: 12}} smaller={true} />
+          {/* <TouchableOpacity onPress={onManageKey} style={styles.bottomBtn}>
             <Text variant="body" style={[styles.link, styles.bottomAction, {color: colors.primary}]}>Manage Key</Text>
           </TouchableOpacity>
           <View style={styles.verticalDivider} />
           <TouchableOpacity onPress={onOrderKey} style={styles.bottomBtn}>
             <Text variant="body" style={[styles.link, styles.bottomAction, {color: colors.primary}]}>Order Key</Text>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
+        </View>
         </View>
       </Card>
     </View>
@@ -70,7 +111,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 8,
     marginBottom: 8,
-    paddingHorizontal: 16,
+    // paddingHorizontal: 16,
   },
   card: {
     width: '100%',
@@ -137,7 +178,7 @@ const styles = StyleSheet.create({
   },
   bottomRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    // justifyContent: 'space-between',
     alignItems: 'stretch',
     marginTop: 2,
     marginBottom: 2,
@@ -168,4 +209,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFA000',
     opacity: 0.6,
   },
+  container: {
+    paddingLeft: 25,
+    paddingRight: 25
+  },
+  dotContainer: {
+    flexDirection: 'row'
+  },
+  fontSize10: {
+    fontSize: 10
+  }
 });

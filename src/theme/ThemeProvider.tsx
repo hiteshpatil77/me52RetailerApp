@@ -13,7 +13,7 @@ export const useTheme = () => useContext(ThemeContext);
 
 export const ThemeProvider = ({children}: {children: ReactNode}) => {
   const [theme, setTheme] = useState<ThemeType>('light');
-  const colors = theme === 'light' ? lightColors : darkColors;
+  const colors = theme === 'light' ? lightColors : lightColors;
   const toggleTheme = () => setTheme(t => (t === 'light' ? 'dark' : 'light'));
   return (
     <ThemeContext.Provider value={{theme, colors, toggleTheme}}>

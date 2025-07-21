@@ -11,8 +11,13 @@ import {UserInfoCard} from '../components/UserInfoCard';
 import {KeyInfoCard} from '../components/KeyInfoCard';
 import {NotificationInfoCard} from '../components/NotificationInfoCard';
 import {FaqSupportCard} from '../components/FaqSupportCard';
-import { SCREENS } from '../navigation/AppNavigator';
+import { CustomerStackParamList, SCREENS } from '../navigation/AppNavigator';
 import { useAuth } from '../context/AuthContext';
+import { SCREEN_WIDTH } from '../constant';
+import Footer from '../components/Footer';
+import SearchInput from '../components/SearchInput';
+import { MobilType } from '../components/MobileType';
+import { NavigatorScreenParams } from '@react-navigation/native';
 
 const {width} = Dimensions.get('window');
 const DRAWER_WIDTH = width * 0.7;
@@ -34,13 +39,15 @@ type RootDrawerParamList = {
   ListOrder: undefined;
   AddNotification: undefined;
   ListNotification: undefined
+  Customer: NavigatorScreenParams<CustomerStackParamList>
 };
 
 export const AdminDashboardScreen = () => {
   const {colors} = useTheme();
   const { users } = useAuth()
-  const navigation = useNavigation<NavigationProp<RootDrawerParamList>>();
+  const navigation = useNavigation<NavigationProp<any>>();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [search, setSearch] = useState("")
   const drawerAnim = useState(new Animated.Value(-DRAWER_WIDTH))[0];
 
   const openDrawer = () => {
@@ -58,6 +65,10 @@ export const AdminDashboardScreen = () => {
       useNativeDriver: false,
     }).start(() => setDrawerOpen(false));
   };
+  
+  const onSearchChange = () => {
+    
+  }
 
   return (
     <SafeAreaView style={[styles.root]}> 
@@ -65,8 +76,9 @@ export const AdminDashboardScreen = () => {
       {drawerOpen && (
         <TouchableOpacity style={styles.drawerOverlay} activeOpacity={1} onPress={closeDrawer} />
       )}
+      <View style={{position: 'absolute', backgroundColor: colors.tabColor, width: SCREEN_WIDTH, height: 200, zIndex: -100}}></View>
       <Animated.View style={[styles.drawer, {left: drawerAnim, backgroundColor: colors.card}]}> 
-        <View style={styles.drawerHeader}>
+        <View style={[styles.drawerHeader]}>
           <Image source={require('../assets/habito_f.jpg')} style={styles.logo} />
           <Text variant="heading" style={styles.distributor}>{DISTRIBUTOR_NAME}</Text>
         </View>
@@ -79,7 +91,7 @@ export const AdminDashboardScreen = () => {
         </View>
       </Animated.View>
       {/* Top Bar */}
-      <View style={[styles.topBar, {backgroundColor: colors.card}]}> 
+      {/* <View style={[styles.topBar, {backgroundColor: colors.card}]}> 
         <TouchableOpacity onPress={openDrawer} style={styles.hamburgerBtn}>
           <View style={[styles.hamburgerLine, {backgroundColor: colors.primary}]} />
           <View style={[styles.hamburgerLine, {backgroundColor: colors.primary}]} />
@@ -91,32 +103,46 @@ export const AdminDashboardScreen = () => {
         <View style={styles.profileIconWrap}>
           <ProfileIcon size={40} />
         </View>
-      </View>
+      </View> */}
       {/* Scrollable Content */}
-      <ScrollView contentContainerStyle={{paddingBottom: 32}} showsVerticalScrollIndicator={false}>
-        {/* Image Slider */}
         <ImageSlider />
+      <ScrollView contentContainerStyle={{ paddingLeft: 25, paddingRight: 25}} showsVerticalScrollIndicator={false}>
+        {/* Image Slider */}
+        <SearchInput leftIcon={true} value={search} onSearchInput={onSearchChange} placeholder='Search Users...' />
         {/* User Info Section */}
+        <MobilType onAndroid={() => {}} oniOS={() => {}} />
         <UserInfoCard
-          userName={users.name as string ?? "Admin"}
+          // userName={users.name as string ?? "Admin"}
           totalAmount={123456}
-          stats={{active: 900, inactive: 700, blocked: 900}}
-          onUserList={() => {navigation.navigate(SCREENS.ListCustomer as keyof RootDrawerParamList)}}
-          onAddUser={() => {navigation.navigate(SCREENS.AddCustomer as keyof RootDrawerParamList)}}
+          stats={{active: 900, inactive: 700, blocked: 900, uninstall: 200}}
+          onUserList={() => {navigation.navigate(SCREENS.Customer as keyof RootDrawerParamList, {
+            screen: SCREENS.ListCustomer
+          })}}
+          onAddUser={() => {navigation.navigate(SCREENS.Customer as keyof RootDrawerParamList, {
+            screen: SCREENS.AddCustomer
+          })}}
         />
         {/* Key Info Section */}
         <KeyInfoCard
           totalAmount={50000}
           stats={{ unused: 120, used: 80, expiral: 10 }}
-          onManageKey={() => { navigation.navigate(SCREENS.ListOrder as keyof RootDrawerParamList) }}
-          onOrderKey={() => { navigation.navigate(SCREENS.AddOrder as keyof RootDrawerParamList) }}
+          onManageKey={() => { navigation.navigate(SCREENS.Order as keyof RootDrawerParamList, {
+            screen: SCREENS.AddOrder
+          }) }}
+          onOrderKey={() => { navigation.navigate(SCREENS.Order as keyof RootDrawerParamList, {
+            screen: SCREENS.ListOrder
+          }) }}
         />
         {/* Notification Info Section */}
         <NotificationInfoCard
           totalAmount={25000}
           stats={{ marketing: 5, emi: 3 }}
-          onManageNotification={() => { /* TODO: handle manage notification */ }}
-          onAddNotification={() => { navigation.navigate(SCREENS.AddNotification as keyof RootDrawerParamList) }}
+          onManageNotification={() => { navigation.navigate(SCREENS.Notification as keyof RootDrawerParamList, {
+            screen: SCREENS.ListNotification
+          }) }}
+          onAddNotification={() => { navigation.navigate(SCREENS.Notification as keyof RootDrawerParamList, {
+            screen: SCREENS.AddNotification
+          }) }}
         />
         {/* FAQ & Support Card */}
         <FaqSupportCard
@@ -124,6 +150,7 @@ export const AdminDashboardScreen = () => {
           onSupport={() => navigation.navigate(SCREENS.Support as keyof RootDrawerParamList)}
         />
         {/* ...other dashboard content can go here... */}
+        <Footer/>
       </ScrollView>
     </SafeAreaView>
   );

@@ -18,7 +18,8 @@ interface addOrderI {
 
 export const getlistOrder = async (apiData: listOrderI, token?: string) => {
     try { 
-        const listUrl = `order/filteredList?parent=${apiData.id}&pageno=${apiData.pageno}&pagesize=${apiData.pagesize}&sort=${apiData.sort}&sortdirection=${apiData.sortDirection}`
+        const listUrl = `order/filteredList?pageno=${apiData.pageno}&pagesize=${apiData.pagesize}&sort=${apiData.sort}&sortdirection=${apiData.sortDirection}`
+        console.log("List url for order ", listUrl)
         const response = await axiosWrapper(token as string).get(listUrl)
         
         if(response && response.data && response.data.success == true){

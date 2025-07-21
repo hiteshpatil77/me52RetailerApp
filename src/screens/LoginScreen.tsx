@@ -61,7 +61,7 @@ export const LoginScreen = ({onLoginSuccess}: LoginScreenProps) => {
 
   return (
     <KeyboardAvoidingView
-      style={[styles.container, {backgroundColor: colors.background}]}
+      style={[styles.container]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <View style={styles.themeSwitchRow}>

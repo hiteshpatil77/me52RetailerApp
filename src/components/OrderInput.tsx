@@ -4,15 +4,18 @@ import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native"
 import { Card } from "./Card"
 import { useState } from "react"
 import { useTheme } from "../theme/ThemeProvider"
+import CrossBox from "../assets/cross2.svg"
+import CheckWithoutBorder from "../assets/check-svgrepo-com 1.svg"
 
 interface OrderInputI {
     label?: string,
     value: string,
     onChangeText: (value: string) => void
-    features?: Array<Record<string,any>>
+    features?: Array<Record<string,any>>,
+    index?: number
 }
 
-const OrderInput = ({label, value, onChangeText, features}: OrderInputI) => {
+const OrderInput = ({label, value, onChangeText, features, index}: OrderInputI) => {
     
     const [showFeature, setShowFeature] = useState(false)
     const { colors } = useTheme()
@@ -23,25 +26,33 @@ const OrderInput = ({label, value, onChangeText, features}: OrderInputI) => {
             <View>
                 <TouchableOpacity onPress={() => setShowFeature(!showFeature)} activeOpacity={1} style={[styles.header]}>
                     <Text style={[{color: colors.text}, styles.label]}>
-                        {label}
+                        {index != undefined && index + 1}. {label}
                     </Text>
                     <Image source={ showFeature ? require('../assets/caret-up.png') : require('../assets/caret-down.png')} style={[styles.headerIcon]} />
                 </TouchableOpacity>
                 <Input value={value} onChangeText={(e) => onChangeText(e)} placeholder={`Enter ${label}`} keyboardType="numeric" />
                 { showFeature && <View style={[styles.featureContainer]}>
-                    {
-                        features?.map((feature) => {
-                            return (
-                                <View style={[styles.featureHeader]} key={feature.label}>
-                                    <Icon name={feature.active ? "checkbox-marked" : "close"} size={30} color={feature.active ? colors.primary : colors.text} /> 
-                                    <Text key={feature.label} style={[{color: colors.text}, styles.featureText]}>
-                                        {feature.label}
-                                    </Text>
-                                    
-                                </View>
-                            )
-                        })
-                    }
+                    <View style={[styles.horizontalLine]}></View>
+                    <Text style={{color: colors.text, marginBottom: 10, fontSize: 14, marginTop: 10}}>Feature</Text>
+                    <View style={{borderWidth: 0.5, borderRadius: 10, padding: 10, borderColor: "#E1E1E1"}}>
+                        {
+                            features?.map((feature) => {
+                                return (
+                                    <View style={[styles.featureHeader]} key={feature.label}>
+                                        {/* <Icon name={feature.active ? "checkbox-marked" : "close"} size={30} color={feature.active ? colors.primary : colors.text} />  */}
+                                        { feature.active ? <View style={{borderWidth: 0.8, borderRadius: 5, borderColor: "#F39314", height: 20, backgroundColor: "#F3931454"}}>
+                                            <CheckWithoutBorder/>
+                                        </View> : 
+                                        <CrossBox/> }
+                                        <Text key={feature.label} style={[{color: feature.active ? "#F39314" : "#8F999E"}, styles.featureText]}>
+                                            {feature.label}
+                                        </Text>
+                                        
+                                    </View>
+                                )
+                            })
+                        }
+                    </View>
                 </View> }
             </View>
         </Card>
@@ -58,11 +69,13 @@ const styles = StyleSheet.create({
         shadowOpacity: 0,
         shadowRadius: 0,
         elevation: 0, 
+        overflow: 'hidden'
     },
     header: {
         flexDirection: "row",
         width: '100%',
-        justifyContent: "space-between"
+        justifyContent: "space-between",
+        marginBottom: 15
     },
     label: {
         fontSize: 16,
@@ -71,18 +84,26 @@ const styles = StyleSheet.create({
     },
     featureHeader: {
         flexDirection: "row",
+        marginBottom: 12
     },
     featureText: {
         fontSize: 14,
         paddingLeft: 10,
-        marginTop: 5
+        // marginTop: 5
     },
     featureContainer: {
-        marginTop: 10
+        marginTop: 20
     },
     headerIcon: {
         marginTop: 10,
         marginRight: 10
+    },
+    horizontalLine: {
+        width: 1000,
+        position: 'absolute',
+        left: "-10%",
+        borderWidth: 0.2,
+        borderColor: "#8F999E54"
     }
 })
 

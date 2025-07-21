@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { Card } from './Card';
 import { Text } from './Text';
 import { useTheme } from '../theme/ThemeProvider';
@@ -15,18 +15,23 @@ export const FaqSupportCard = ({ onFaq, onSupport }: FaqSupportCardProps) => {
   return (
     <View style={styles.wrapper}>
       <Card style={styles.card}>
-        <View style={styles.iconRow}>
-          <Icon name="headset" size={36} color={colors.primary} style={styles.icon} />
-        </View>
-        <View style={styles.actionsRow}>
+        {/* <View style={styles.iconRow}> */}
+          {/* <Icon name="headset" size={36} color={colors.primary} style={styles.icon} /> */}
           <TouchableOpacity onPress={onFaq} style={styles.actionBtn} activeOpacity={0.7}>
-            <Text variant="body" style={[styles.actionText, { color: colors.primary }]}>FAQ</Text>
+            <Image source={require("../assets/FAQ_icon.png")} style={{width: 32, height: 32}}/>
+            <Text variant="body" style={[styles.actionText, { color: colors.darker }]}>FAQ</Text>
           </TouchableOpacity>
-          <View style={styles.verticalDivider} />
+        {/* </View> */}
+      </Card>
+      <Card style={styles.card}>
+        {/* <View style={styles.actionsRow}> */}
+          
+          {/* <View style={styles.verticalDivider} /> */}
+          <Image source={require("../assets/support_icon.png")} style={{tintColor: "#000", width: 32, height: 32}}/>
           <TouchableOpacity onPress={onSupport} style={styles.actionBtn} activeOpacity={0.7}>
-            <Text variant="body" style={[styles.actionText, { color: colors.primary }]}>Support</Text>
+            <Text variant="body" style={[styles.actionText, { color: colors.darker }]}>Support</Text>
           </TouchableOpacity>
-        </View>
+        {/* </View> */}
       </Card>
     </View>
   );
@@ -37,16 +42,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 8,
     marginBottom: 12,
-    paddingHorizontal: 16,
+    flexDirection: 'row',
+    width: "100%",
+    marginLeft: -10
+    // paddingHorizontal: 16,
   },
   card: {
-    width: '100%',
-    maxWidth: 420,
+    width: '45%',
+    height: 90,
+    // maxWidth: 420,
     padding: 18,
+    marginRight: 20,
     borderRadius: 20,
     shadowOpacity: 0.08,
+    borderColor: "#000",
+    borderWidth: 2,
     shadowRadius: 8,
-    elevation: 2,
+    elevation: 4,
+    shadowColor: '#000',
     alignItems: 'center',
   },
   iconRow: {
@@ -66,7 +79,7 @@ const styles = StyleSheet.create({
   actionBtn: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: 8,
+    // paddingVertical: 8,
   },
   actionText: {
     fontWeight: '700',

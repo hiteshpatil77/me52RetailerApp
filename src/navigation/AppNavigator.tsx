@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, NavigatorScreenParams } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { AdminDashboardScreen } from '../screens/AdminDashboardScreen';
 import { LoginScreen } from '../screens/LoginScreen';
 // import { FaqSupportCard } from '@components/FaqSupportCard';
@@ -13,25 +14,148 @@ import ListOrder from '../screens/ListOrder';
 import AddOrder from '../screens/AddOrder';
 import Test from '../screens/Test';
 import AddNotification from '../screens/AddNotifications';
+import { Image, TouchableOpacity, View } from 'react-native';
+import ListNotification from '../screens/ListNotifications';
 // Import your FAQ and Support screens here
 // import { FAQScreen } from '../screens/FAQScreen';
 // import { SupportScreen } from '../screens/SupportScreen';
 
 export const SCREENS = {
   Login: 'Login',
-  AdminDashboard: 'AdminDashboard',
+  AdminDashboard: 'Home',
   FAQ: 'FAQ',
   Support: 'Support',
   AddCustomer: 'AddCustomer',
   Barcode: 'Barcode',
-  ListCustomer: 'ListCustomer',
+  ListCustomer: 'Users',
   AddOrder: 'AddOrder',
-  ListOrder: 'ListOrder',
+  ListOrder: 'Orders',
   AddNotification: 'AddNotification',
-  ListNotification: 'ListNotification'
+  ListNotification: 'ListNotification',
+  Customer: 'Customer',
+  Order: 'Order',
+  Notification: 'Marketing'
+  
+};
+
+export type CustomerStackParamList = {
+  AddCustomer: undefined;
+  ListCustomer: undefined;
+  Barcode: undefined
+};
+
+export type OrderStackParamList = {
+  AddOrder: undefined;
+  ListOrder: undefined;
+};
+
+export type NotificationStackParamList = {
+  AddNotifiction: undefined;
+  ListNotification: undefined;
+};
+
+export type TabParamList = {
+  Customer: NavigatorScreenParams<CustomerStackParamList>;
+  Order: NavigatorScreenParams<OrderStackParamList>;
+  Notification: NavigatorScreenParams<NotificationStackParamList>;
+  AdminDashboard: undefined;
+  FAQ: undefined;
+  // other tabs...
 };
 
 const Stack = createNativeStackNavigator();
+const CustomerStackNav = createNativeStackNavigator<CustomerStackParamList>()
+const OrderStackNav = createNativeStackNavigator<OrderStackParamList>()
+const NotificationStackNav = createNativeStackNavigator<NotificationStackParamList>()
+const Tab = createBottomTabNavigator()
+
+const CustomerStack = () => {
+  return (<CustomerStackNav.Navigator initialRouteName={SCREENS.ListCustomer as keyof CustomerStackParamList} screenOptions={{headerShown: false}}>
+    <CustomerStackNav.Screen name={SCREENS.ListCustomer as keyof CustomerStackParamList} component={ListCustomer} options={{headerShown: true}}></CustomerStackNav.Screen>
+    <CustomerStackNav.Screen name={SCREENS.AddCustomer as keyof CustomerStackParamList} component={AddCustomerScreen} options={{
+      headerShown: true
+    }}></CustomerStackNav.Screen>
+    <CustomerStackNav.Screen name={SCREENS.Barcode as keyof CustomerStackParamList} component={BarCodeScanner} options={{headerShown: true}} /> 
+  </CustomerStackNav.Navigator>)
+}
+
+const OrderStack = () => {
+  return (
+    <OrderStackNav.Navigator initialRouteName={SCREENS.ListOrder as keyof OrderStackParamList}>
+      <OrderStackNav.Screen name={SCREENS.ListOrder as keyof OrderStackParamList} component={ListOrder}/>
+      <OrderStackNav.Screen name={SCREENS.AddOrder as keyof OrderStackParamList} component={AddOrder} />
+    </OrderStackNav.Navigator>
+  )
+}
+
+const NotificationStack = () => {
+  return (
+    <NotificationStackNav.Navigator initialRouteName={SCREENS.ListNotification as keyof NotificationStackParamList} screenOptions={{headerShown: false}}>
+      <NotificationStackNav.Screen name={SCREENS.ListNotification as keyof NotificationStackParamList} component={ListNotification} options={{headerShown: true}} />
+      <NotificationStackNav.Screen name={SCREENS.AddNotification as keyof NotificationStackParamList} component={AddNotification} options={{headerShown: true}} />
+    </NotificationStackNav.Navigator>
+  )
+}
+
+const TabNavigator = () => {
+  return (
+    <Tab.Navigator screenOptions={{
+      tabBarStyle: {
+        backgroundColor: "#3C4049",
+        height: 100,
+        borderTopLeftRadius: 20,
+        borderTopRightRadius: 20,
+        paddingTop: 10
+      },
+      tabBarActiveTintColor: "#F39314",
+      tabBarInactiveTintColor: "#FFFFFF",
+      headerShown: false
+    }}>
+      <Tab.Group screenOptions={{headerShown: true}}>
+        <Tab.Screen name={SCREENS.AdminDashboard} component={AdminDashboardScreen} options={{
+          tabBarIcon: ({focused, color, size}) => {
+            return <Image source={require("../assets/home_icon.png")} style={{tintColor: color}} />
+          },
+          headerTitle: '',
+          headerStyle: {
+            backgroundColor: "#3C4049",
+            alignItems: 'flex-start',
+            elevation: 0
+          },
+          headerLeft: () => (
+            <Image source={require("../assets/me52_icon.png")} width={52} height={38} style={{marginLeft: 32}} />
+          ),
+          
+          headerRight: () => (
+            <View style={{flexDirection: "row"}}>
+              <TouchableOpacity activeOpacity={0.8} onPress={() => console.log("Notification clicked")}>
+                <Image source={require("../assets/notification_icon.png")} width={30} height={30} style={{}} />
+              </TouchableOpacity>
+              <TouchableOpacity activeOpacity={0.8} onPress={() => console.log("Profile clicked")}>
+                <Image source={require("../assets/profile_icon.png")} width={30} height={30} style={{marginRight: 25, marginLeft: 10}} />
+              </TouchableOpacity>
+            </View>
+          )
+        }} />
+      </Tab.Group>
+      <Tab.Screen name={SCREENS.Notification} component={NotificationStack}  options={{
+        tabBarIcon: ({focused, color, size}) => {
+          return <Image source={require("../assets/marketing_icon.png")} style={{width: size, height: size, tintColor: color}} />
+        },
+      }} />
+      <Tab.Screen name={SCREENS.Order} component={OrderStack} options={{
+        tabBarIcon: ({focused, color, size}) => {
+          return <Image source={require("../assets/order_icon.png")} style={{width: size, height: size, tintColor: color}} />
+        }
+      }} />
+      <Tab.Screen name={SCREENS.Customer} component={CustomerStack} options={{
+        tabBarIcon: ({focused, color, size}) => {
+          return <Image source={require("../assets/users_icon.png")} style={{tintColor: color}} />
+        },
+      }} />
+    </Tab.Navigator>
+  )
+}
 
 export const AppNavigator = () => {
   const { users, settingUsers } = useAuth()
@@ -83,17 +207,10 @@ export const AppNavigator = () => {
             {() => <LoginScreen onLoginSuccess={(e) => handleLoggedIn(e)} />}
           </Stack.Screen>
         ) : (
-          <Stack.Group>
-            <Stack.Screen name={SCREENS.AdminDashboard} component={AdminDashboardScreen} />
-            <Stack.Group screenOptions={{headerShown: true}}>
-              <Stack.Screen name={SCREENS.AddCustomer} component={AddCustomerScreen}  />
-              <Stack.Screen name={SCREENS.Barcode} component={BarCodeScanner} />
-              <Stack.Screen name={SCREENS.ListCustomer} component={ListCustomer}/>
-              <Stack.Screen name={SCREENS.ListOrder} component={ListOrder} />
-              <Stack.Screen name={SCREENS.AddOrder} component={AddOrder} />
-              <Stack.Screen name={SCREENS.AddNotification} component={AddNotification} />
-            </Stack.Group>
-          </Stack.Group>
+          // <Stack.Group>
+          <Stack.Screen name='MainTabs' component={TabNavigator}/>
+              
+          // </Stack.Group> 
         )}
       </Stack.Navigator>
     </NavigationContainer>

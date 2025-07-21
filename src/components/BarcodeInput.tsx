@@ -3,6 +3,7 @@ import { useTheme } from "../theme/ThemeProvider"
 import Icon from "react-native-vector-icons/MaterialCommunityIcons"
 import { NavigationProp, useNavigation } from "@react-navigation/native"
 import { SCREENS } from "../navigation/AppNavigator"
+import { borderRadius, boxShadow } from "../styles/styles"
 
 interface BarcodeInputProps {
     value: string,
@@ -18,7 +19,7 @@ interface BarcodeInputProps {
 }
 
 interface RootDrawerParamList {
-    Barcode: {key: string}
+    Barcode: {params: {key: string}, screen: any}
 }
 
 function BarcodeInput({value, label, onChangeText, readonly, error, secureTextEntry, style, placeholder, name, iconReadonly}: BarcodeInputProps){
@@ -27,11 +28,11 @@ function BarcodeInput({value, label, onChangeText, readonly, error, secureTextEn
     
     const openBarcodeScanner = () => {
         console.log("Open barcode scanner here ")
-        navigation.navigate(SCREENS.Barcode as keyof RootDrawerParamList, {key: name as string})
+        navigation.navigate(SCREENS.Customer as keyof RootDrawerParamList, { screen: SCREENS.Barcode, params: {key: name as string}})
     }
     
     return (
-<View style={style}>
+    <View style={{...style, height: 51}}>
       {label && <Text style={[styles.label, {color: colors.text}]}>{label}</Text>}
       <View style={[styles.barcodeContainer]}>
         <TextInput
@@ -39,16 +40,16 @@ function BarcodeInput({value, label, onChangeText, readonly, error, secureTextEn
             readOnly={readonly}
             onChangeText={(e) => onChangeText(e)}
             placeholder={placeholder}
-            placeholderTextColor={theme === 'dark' ? '#BDBDBD' : '#757575'}
+            placeholderTextColor={theme === 'dark' ? '#BDBDBD' : colors.textDarker}
             secureTextEntry={secureTextEntry}
             style={[
             styles.input,
             {
                 backgroundColor: theme === 'dark' ? '#232323' : '#FFF',
                 color: colors.text,
-                borderColor: error ? colors.error : colors.border,
-                shadowColor: theme === 'dark' ? colors.primary : undefined,
-            },
+                // borderColor: error ? colors.error : colors.border,
+                // shadowColor: theme === 'dark' ? colors.primary : undefined,
+            }, boxShadow, borderRadius
             ]}
         />
         <TouchableOpacity style={[styles.icon]} activeOpacity={0.8} onPress={openBarcodeScanner} disabled={iconReadonly}>
@@ -67,9 +68,10 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   input: {
-    borderRadius: 10,
-    borderWidth: 1.5,
-    padding: 12,
+    // borderWidth: 1,
+    paddingTop: 10,
+    paddingBottom: 10,
+    paddingLeft: 20,
     fontSize: 16,
     marginBottom: 2,
     width: "100%"
@@ -79,13 +81,14 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   barcodeContainer: {
-    flexDirection: "row"
+    flexDirection: "row",
+    height: 51
   },
   icon: {
     zIndex: 100,
     position: 'absolute',
-    right: '3%',
-    top: '15%'
+    right: '5%',
+    top: '15%',
   }
 });
 

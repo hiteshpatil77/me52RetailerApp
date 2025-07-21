@@ -1,15 +1,18 @@
 import React from 'react';
-import {View, StyleSheet, TouchableOpacity, TextStyle} from 'react-native';
+import {View, StyleSheet, TouchableOpacity, TextStyle, Image} from 'react-native';
 import {Card} from './Card';
 import {Text} from './Text';
 import {Button} from './Button';
 import {useTheme} from '../theme/ThemeProvider';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import Dot from './Dot';
+import CircularChart from './CricularChart';
+// import CircularChart from './CricularChart';
 
 interface UserInfoCardProps {
-  userName: string;
+  userName?: string;
   totalAmount: number;
-  stats: { active: number; inactive: number; blocked: number };
+  stats: { active: number; inactive: number; blocked: number, uninstall: number };
   onUserList: () => void;
   onAddUser: () => void;
 }
@@ -24,45 +27,92 @@ export const UserInfoCard = ({
   const {colors, theme} = useTheme();
   return (
     <View style={styles.wrapper}>
-      <Text variant="heading" style={styles.welcome}>Welcome Back, <Text style={{color: colors.primary}}>{userName}</Text></Text>
+      {userName && <Text variant="heading" style={styles.welcome}>Welcome Back, <Text style={{color: colors.primary}}>{userName}</Text></Text>}
       <Card style={styles.card}>
         {/* Top Row */}
-        <View style={styles.topRow}>
-          <View style={styles.usersLabelRow}>
-            <Icon name="account-group" size={22} color={colors.primary} style={{marginRight: 6}} />
-            <Text variant="body" style={styles.usersLabel}>USERS</Text>
+        <View style={[styles.container]}>
+          <View style={styles.topRow}>
+            <View style={styles.usersLabelRow}>
+              <Image source={require("../assets/card_user_icon.png")} style={{marginRight: 6}} />
+              <Text variant="body" style={styles.usersLabel}>Users</Text>
+            </View>
+            {/* <Text variant="body" style={[styles.totalLabel, {color: colors.primary}]}>TOTAL: <Text style={[{fontWeight: 'bold'} as TextStyle]}>₹{totalAmount.toLocaleString()}</Text></Text> */}
           </View>
-          <Text variant="body" style={[styles.totalLabel, {color: colors.primary}]}>TOTAL: <Text style={[{fontWeight: 'bold'} as TextStyle]}>₹{totalAmount.toLocaleString()}</Text></Text>
-        </View>
-        {/* Middle Grid */}
-        <View style={styles.statsRow}>
-          <View style={[styles.statBlock, {backgroundColor: theme === 'dark' ? '#232323' : '#FFF8E1', borderColor: colors.primary}]}> 
-            <Icon name="account-check" size={20} color={colors.primary} />
-            <Text variant="caption" style={styles.statLabel}>Active</Text>
-            <Text variant="heading" style={styles.statValue}>{stats.active}</Text>
+          {/* Middle Grid */}
+          <View style={styles.statsRow}>
+            {/* First row */}
+            <View>
+              <View style={[styles.dotContainer, {justifyContent: 'space-between', width: 100, marginBottom: 10}]}>
+                {/* Active */}
+                <View>
+                  <View style={[styles.dotContainer]}>
+                    <Dot color={colors.mediumOrange}/>
+                    <Text variant='caption' style={{marginLeft: 10}}>{stats.active}</Text>
+                  </View>
+                  <Text style={[styles.fontSize10]}>Active</Text>
+                </View>
+                {/* Inactive */}
+                <View>
+                  <View style={[styles.dotContainer]}>
+                    <Dot color={colors.darkerOrange}/>
+                    <Text variant='caption' style={{marginLeft: 10}}>{stats.inactive}</Text>
+                  </View>
+                  <Text style={[styles.fontSize10]}>Inactive</Text>
+                </View>
+              </View>
+              <View style={[styles.dotContainer, {justifyContent: 'space-between', width: 100}]}>
+                {/* Active */}
+                <View>
+                  <View style={[styles.dotContainer]}>
+                    <Dot color={colors.mediumOrange}/>
+                    <Text variant='caption' style={{marginLeft: 10}}>{stats.blocked}</Text>
+                  </View>
+                  <Text style={[styles.fontSize10]}>Block</Text>
+                </View>
+                {/* Inactive */}
+                <View>
+                  <View style={[styles.dotContainer]}>
+                    <Dot color={colors.mediumOrange}/>
+                    <Text variant='caption' style={{marginLeft: 10}}>{stats.uninstall ?? 100}</Text>
+                  </View>
+                  <Text style={[styles.fontSize10]}>Uninstall</Text>
+                </View>
+              </View>
+            </View>
+            <CircularChart data={[
+                { value: 3760, color: '#EA7600' },  // 47%
+                { value: 3200, color: '#FF8F1C' },  // 40%
+                { value: 1840, color: '#FFA850' },  // 23%
+                { value: 1600, color: '#FFC284' },  // 20%
+              ]}/>
+            {/* Second row */}
+            {/* <View style={[styles.statBlock, {backgroundColor: theme === 'dark' ? '#232323' : '#FFF8E1', borderColor: colors.primary}]}> 
+              <Icon name="account-check" size={20} color={colors.primary} />
+              <Text variant="caption" style={styles.statLabel}>Active</Text>
+              <Text variant="heading" style={styles.statValue}>{stats.active}</Text>
+            </View>
+            <View style={[styles.statBlock, {backgroundColor: theme === 'dark' ? '#232323' : '#FFF8E1', borderColor: colors.accent}]}> 
+              <Icon name="account-off" size={20} color={colors.accent} />
+              <Text variant="caption" style={styles.statLabel}>Inactive</Text>
+              <Text variant="heading" style={styles.statValue}>{stats.inactive}</Text>
+            </View>
+            <View style={[styles.statBlock, {backgroundColor: theme === 'dark' ? '#232323' : '#FFF8E1', borderColor: colors.error}]}> 
+              <Icon name="account-cancel" size={20} color={colors.error || '#D32F2F'} />
+              <Text variant="caption" style={styles.statLabel}>Blocked</Text>
+              <Text variant="heading" style={styles.statValue}>{stats.blocked}</Text>
+            </View> */}
           </View>
-          <View style={[styles.statBlock, {backgroundColor: theme === 'dark' ? '#232323' : '#FFF8E1', borderColor: colors.accent}]}> 
-            <Icon name="account-off" size={20} color={colors.accent} />
-            <Text variant="caption" style={styles.statLabel}>Inactive</Text>
-            <Text variant="heading" style={styles.statValue}>{stats.inactive}</Text>
+          {/* Separator */}
+          {/* <View style={[styles.separator, {backgroundColor: colors.border}]} /> */}
+          {/* Bottom Row */}
+          <View style={styles.bottomRow}>
+            <Button variant='darker' onPress={onAddUser} title='Add User' style={{width: 100, marginRight: 12}} smaller={true} />
+            <Button variant='outline_darker' onPress={onUserList} title='User List' style={{width: 100, marginRight: 12}} smaller={true} />
+            {/* <View style={styles.verticalDivider} /> */}
+            {/* <TouchableOpacity onPress={onAddUser} style={styles.bottomBtn}>
+              <Text variant="body" style={[styles.link, styles.bottomAction, {color: colors.primary}]}>Add User</Text>
+            </TouchableOpacity> */}
           </View>
-          <View style={[styles.statBlock, {backgroundColor: theme === 'dark' ? '#232323' : '#FFF8E1', borderColor: colors.error}]}> 
-            <Icon name="account-cancel" size={20} color={colors.error || '#D32F2F'} />
-            <Text variant="caption" style={styles.statLabel}>Blocked</Text>
-            <Text variant="heading" style={styles.statValue}>{stats.blocked}</Text>
-          </View>
-        </View>
-        {/* Separator */}
-        <View style={[styles.separator, {backgroundColor: colors.border}]} />
-        {/* Bottom Row */}
-        <View style={styles.bottomRow}>
-          <TouchableOpacity onPress={onUserList} style={styles.bottomBtn}>
-            <Text variant="body" style={[styles.link, styles.bottomAction, {color: colors.primary}]}>User List</Text>
-          </TouchableOpacity>
-          <View style={styles.verticalDivider} />
-          <TouchableOpacity onPress={onAddUser} style={styles.bottomBtn}>
-            <Text variant="body" style={[styles.link, styles.bottomAction, {color: colors.primary}]}>Add User</Text>
-          </TouchableOpacity>
         </View>
       </Card>
     </View>
@@ -74,7 +124,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 12,
     marginBottom: 2, // reduced from 8 to 2 for less space below UserInfoCard
-    paddingHorizontal: 16,
+    // paddingHorizontal: 16,
   },
   welcome: {
     textAlign: 'center',
@@ -88,8 +138,9 @@ const styles = StyleSheet.create({
     maxWidth: 420,
     padding: 12,
     borderRadius: 20,
-    shadowOpacity: 0.08,
+    shadowOpacity: 0.4,
     shadowRadius: 8,
+    shadowColor: '#000',
     elevation: 2,
   },
   topRow: {
@@ -104,8 +155,12 @@ const styles = StyleSheet.create({
   },
   usersLabel: {
     fontWeight: 'bold',
-    fontSize: 16,
+    fontSize: 18,
     letterSpacing: 0.5,
+    shadowColor: "#000",
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+    elevation: 8
   },
   totalLabel: {
     fontWeight: 'bold',
@@ -148,7 +203,7 @@ const styles = StyleSheet.create({
   },
   bottomRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    // justifyContent: 'space-between',
     alignItems: 'stretch',
     marginTop: 2,
     marginBottom: 2,
@@ -181,4 +236,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFA000',
     opacity: 0.6,
   },
+  container: {
+    paddingLeft: 25,
+    paddingRight: 25
+  },
+  dotContainer: {
+    flexDirection: 'row'
+  },
+  fontSize10: {
+    fontSize: 10
+  }
 });

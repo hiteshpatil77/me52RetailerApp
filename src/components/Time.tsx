@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
+import { boxShadow } from '../styles/styles';
 
 interface TimePickerProps {
   value: number;
@@ -22,7 +23,8 @@ interface TimePickerProps {
   onChangeText: (value: number) => void;
   style?: ViewStyle;
   readonly?: boolean,
-  maxDate?: number
+  maxDate?: number,
+  placeholder?: string
 }
 
 const TimePicker = ({
@@ -32,7 +34,8 @@ const TimePicker = ({
   onChangeText,
   style,
   readonly,
-  maxDate
+  maxDate,
+  placeholder
 }: TimePickerProps) => {
     const [show, setShow] = useState(false)
   const { colors, theme } = useTheme();
@@ -65,7 +68,7 @@ const TimePicker = ({
   }
 
   return (
-    <View style={[style]}>
+    <View style={[style, {height: 51}]}>
       {label && (
         <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
       )}
@@ -80,21 +83,22 @@ const TimePicker = ({
           readOnly
           style={[
             styles.input,
+            boxShadow,
             {
               backgroundColor: theme === 'dark' ? '#232323' : '#FFF',
               color: colors.text,
-              borderColor: error ? colors.error : colors.border,
-              shadowColor: theme === 'dark' ? colors.primary : undefined,
+              // borderColor: error ? colors.error : colors.border,
+              // shadowColor: theme === 'dark' ? colors.primary : undefined,
             },
           ]}
-          placeholder={`Enter ${label}`}
+          placeholder={placeholder}
         />
-        <Icon
+        {/* <Icon
           name="clock"
           size={30}
           color={colors.primary}
           style={[styles.icon]}
-        />
+        /> */}
       </TouchableOpacity>
       {show && <RNDateTimePicker
         value={new Date(value * 1000)}
@@ -114,11 +118,11 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   input: {
-    borderRadius: 10,
-    borderWidth: 1.5,
-    padding: 12,
+    borderRadius: 16,
+    borderWidth: 0,
+    // padding: 12,
     fontSize: 16,
-    marginBottom: 2,
+    // marginBottom: 2,
     width: '100%',
   },
   datecontainer: {
