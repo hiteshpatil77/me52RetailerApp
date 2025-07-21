@@ -26,6 +26,10 @@ export const getNotifications = async (apiData: any, token?: string, applyf?: an
            listUrl += `${listUrl}&search=${apiData.search}` 
         }
         
+        if(apiData.status){
+            listUrl += `${listUrl}&status=${apiData.status}`
+        }
+        
         const response = await axiosWrapper(token as string).get(listUrl)
         
         if(response && response.data && response.data.success){

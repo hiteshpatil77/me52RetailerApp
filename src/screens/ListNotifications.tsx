@@ -54,6 +54,7 @@ const ListNotification = ({ route, navigation }: ListNotificationProps) => {
     sort: 'name',
     sortDirection: -1,
     search: '',
+    staus: "pending"
   });
   const [status, setStatus] = useState<STATUS>('SUCCESS');
   const { users } = useAuth();
@@ -98,6 +99,7 @@ const ListNotification = ({ route, navigation }: ListNotificationProps) => {
             sort: listNotification.sort,
             sortDirection: listNotification.sortDirection,
             search: listNotification.search,
+            status: listNotification.staus
           },
           users.token,
           applyf,
