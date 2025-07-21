@@ -38,19 +38,19 @@ export const getlistCustomers = async (apiData: listCustomerI, token?: string, f
         
         if(filter){
             if(filter.active){
-                listUrl += `${listUrl}&is_active=${filter.active}`
+                listUrl = `${listUrl}&is_active=${filter.active}`
             }
             
             if(filter.inactive){
-                listUrl += `${listUrl}&is_active=false`
+                listUrl = `${listUrl}&is_active=false`
             }
             
             if(filter.locked){
-                listUrl += `${listUrl}&is_blocked=true`
+                listUrl = `${listUrl}&is_blocked=true`
             }
             
             if(filter.unlocked){
-                listUrl += `${listUrl}&is_blocked=false`
+                listUrl = `${listUrl}&is_blocked=false`
             }
         }
         

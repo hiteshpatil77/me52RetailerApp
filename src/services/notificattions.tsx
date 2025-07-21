@@ -23,11 +23,11 @@ export const getNotifications = async (apiData: any, token?: string, applyf?: an
         let listUrl = `schedulednotification/filteredList?pageno=${apiData.pageno}&pagesize=${apiData.pagesize}&sort=${apiData.sort}&sortdirection=${apiData.sortDirection}`
         
         if(apiData.search){
-           listUrl += `${listUrl}&search=${apiData.search}` 
+           listUrl = `${listUrl}&search=${apiData.search}` 
         }
         
         if(apiData.status){
-            listUrl += `${listUrl}&status=${apiData.status}`
+            listUrl = `${listUrl}&status=${apiData.status}`
         }
         
         const response = await axiosWrapper(token as string).get(listUrl)
