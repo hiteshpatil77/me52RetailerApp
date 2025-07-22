@@ -6,7 +6,7 @@
  */
 
 import 'react-native-gesture-handler';
-import {ImageBackground, StatusBar, StyleSheet, useColorScheme} from 'react-native';
+import {ImageBackground, SafeAreaView, StatusBar, StyleSheet, useColorScheme} from 'react-native';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {ThemeProvider} from './src/theme/ThemeProvider';
 import { AppNavigator } from './src/navigation/AppNavigator';
@@ -18,18 +18,20 @@ function App() {
 
 
     return (
-      <ImageBackground source={require('./src/assets/app_bg.jpg')} style={[styles.background]} resizeMode='cover'>
-        <GestureHandlerRootView style={{ flex: 1 }}>
-          <ThemeProvider>
-            <AuthProvider>
-              <BottomSheetModalProvider>
-                <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-                <AppNavigator /> 
-              </BottomSheetModalProvider>
-            </AuthProvider>
-          </ThemeProvider>
-        </GestureHandlerRootView>
-      </ImageBackground>
+      <SafeAreaView style={[styles.background]}>
+        <ImageBackground source={require('./src/assets/app_bg.jpg')} style={[styles.background]} resizeMode='cover'>
+          <GestureHandlerRootView style={{ flex: 1 }}>
+            <ThemeProvider>
+              <AuthProvider>
+                <BottomSheetModalProvider>
+                  <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
+                  <AppNavigator /> 
+                </BottomSheetModalProvider>
+              </AuthProvider>
+            </ThemeProvider>
+          </GestureHandlerRootView>
+        </ImageBackground>
+      </SafeAreaView>
   );
 }
 

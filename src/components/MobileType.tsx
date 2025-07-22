@@ -3,8 +3,7 @@ import { View, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { Card } from './Card';
 import { Text } from './Text';
 import { useTheme } from '../theme/ThemeProvider';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-
+import LockIcon from "../assets/iphone_lock.svg"
 interface FaqSupportCardProps {
   onAndroid: () => void;
   oniOS: () => void;
@@ -33,7 +32,8 @@ export const MobilType = ({ onAndroid, oniOS }: FaqSupportCardProps) => {
           <TouchableOpacity onPress={oniOS} style={styles.actionBtn} activeOpacity={0.7}>
             <Text variant="body" style={[styles.actionText, { color: colors.darker }]}>iPhone</Text>
           </TouchableOpacity>
-          <Image source={require("../assets/lock_icon.png")} style={{position: "absolute", right: "5%", top: "10%" ,width: 28, height: 28}} />
+          {/* <LockIcon/> */}
+          <Image source={require("../assets/lock_iphone.png")} style={{position: "absolute", right: "5%", top: "10%" ,width: 28, height: 28}} />
         {/* </View> */}
       </Card>
     </View>

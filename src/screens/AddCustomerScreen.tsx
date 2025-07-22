@@ -18,8 +18,9 @@ import { CountryCode, getCountryCallingCode, parsePhoneNumberFromString } from '
 import { SCREENS } from '../navigation/AppNavigator';
 import Loader from '../components/Loader';
 import Overlay from '../components/Overlat';
-import { getCountryCodeFromCallCode, isValidIMEI } from '../utility/helpers';
+import { getCountryCodeFromCallCode, isValidIMEI, scaleSM } from '../utility/helpers';
 import HeaderLeft from '../components/HeaderLeft';
+import Footer from '../components/Footer';
 // type AddCustomerScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
 // type AddCustomerScreenRouteProp = RouteProp<RootStackParamList, 'Home'>;
 
@@ -923,10 +924,10 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
   // }
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, {marginLeft: scaleSM(-10), marginRight: scaleSM(-10)}]}>
       {(status === "LOADING" && screen == "update") && <Loader center={true} />}
       {(status === "SUCCESS" || screen == "add") && 
-      <View style={styles.card}>
+      <View style={[styles.card]}>
         {/* <View style={styles.headerRow}>
           <Icon name={steps[step].icon} size={28} color={colors.primary} style={{ marginRight: 8 }} />
           <Text variant="heading" style={styles.headerText}>{steps[step].label}</Text>
@@ -949,8 +950,19 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
         )}
         {/* <ScrollView keyboardShouldPersistTaps="handled" style={styles.formScroll} contentContainerStyle={{ paddingBottom: 12 }} nestedScrollEnabled> */}
           {/* {renderFields()} */}
-          <View style={styles.formScroll}>
-            <Forms formFields={formFieldStructure} formState={form} setFormState={setFormFieldStructure} errors={errors} setErrors={setErrors} />
+          <View style={[styles.formScroll]}>
+            <FlatList
+              data={formFieldStructure}
+              renderItem={() => null}
+              ListHeaderComponent={() => (
+                <View>
+                  <Forms formFields={formFieldStructure} formState={form} setFormState={setFormFieldStructure} errors={errors} setErrors={setErrors} />
+                  <Button variant="darker" title="Submit" onPress={handleSubmit} style={styles.btn} fullWidth={true} />
+                  <Footer/>
+                </View>
+              )}
+              keyExtractor={(item) => item.key}
+            />
           </View>
           
             {/* <View style={styles.termsRow}>
@@ -960,7 +972,7 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
               <Text variant="body" style={{ marginLeft: 8 }}>I agree to Terms & Conditions</Text>
             </View> */}
         {/* </ScrollView> */}
-        <View style={styles.buttonRow}>
+        {/* <View style={styles.buttonRow}> */}
           {/* <Button variant="secondary" title="Reset Form" onPress={handleReset} style={styles.btn} /> */}
           {/* {step > 0 && (
             <Button variant="neutral" title="Previous" onPress={handlePrev} style={styles.btn} />
@@ -968,9 +980,9 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
           {step < 3 ? (
             <Button variant="primary" title="Next" onPress={handleNext} style={styles.btn} />
           ) : ( */}
-            <Button variant="darker" title="Submit" onPress={handleSubmit} style={styles.btn} />
+            {/* <Button variant="darker" title="Submit" onPress={handleSubmit} style={styles.btn} /> */}
           {/* )} */}
-        </View>
+        {/* </View> */}
       </View>
       }
     </View>
@@ -980,9 +992,9 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 70
+    // alignItems: 'center',
+    // justifyContent: 'center',
+    marginTop: '15%'
     // backgroundColor: '#FFF8E1',
     // padding: 12,
   },
@@ -1029,7 +1041,8 @@ const styles = StyleSheet.create({
   },
   btn: {
     flex: 1,
-    marginHorizontal: 2,
+    // marginHorizontal: 2,
+    marginTop: '15%'
   },
   overlay: {
     flex: 1,

@@ -21,7 +21,7 @@ interface DropdownProps {
     search?: boolean,
     apiDetails?: Record<string, any>,
     readonly?: boolean,
-    placeholder?: string
+    placeholder?: string,
 }
 
 type API_STATUS = "LOADING" | "SUCCESS" | "ERROR"

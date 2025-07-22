@@ -16,7 +16,7 @@ import { labelStyle } from "../styles/styles"
 import CountryPicker from "./CountryPicker"
 import StatePicker from "./StatePicker"
 import CityPicker from "./CityPicker"
-import { isValidIMEI } from "../utility/helpers"
+import { isValidIMEI, scaleSM } from "../utility/helpers"
 import parsePhoneNumberFromString from "libphonenumber-js"
 
 interface FormsI {
@@ -169,14 +169,14 @@ export default function Forms({formFields, formState, setFormState, errors, setE
                 return <PhoneNumber key={formField.key} onChangeText={(e, key) => onChangeText(e, formField, formField.key, key)} error={errors[formField.key]} value={{countryCode: formField.key === 'phoneNumber' ? formField.value['countryCode'] : formField.value['alternateCountryCode'], phoneNumber: formField.key === 'phoneNumber' ? formField.value['phoneNumber'] : formField.value['alternateNumber']}} placeholder={formField.label} name={{countryCode: formField.key === 'phonenumber' ? 'countryCode' : 'alternateCountryCode', phoneNumber: formField.key === 'phoneNumber' ? 'phoneNumber' :'alternateNumber'}} style={styles.container} readonly={formField.readonly} />
                 break;
             case "countrySelection":
-                return <CountryPicker key={formField.key} onChangeText={(e, key) => onChangeText(e, formField, formField.key, key)} value={formField.value} error={errors[formField.key]} readonly={formField.readonly} />
+                return <CountryPicker key={formField.key} onChangeText={(e, key) => onChangeText(e, formField, formField.key, key)} value={formField.value} error={errors[formField.key]} readonly={formField.readonly} style={styles.container} />
                 break
             
             case "stateSelection":
-                return <StatePicker key={formField.key} onChangeText={(e, key) => onChangeText(e, formField, formField.key, key)} value={formField.value} error={errors[formField.key]} readonly={formField.readonly} parentValue={formFields.find((ff) => ff.key === "country")?.value} />
+                return <StatePicker key={formField.key} onChangeText={(e, key) => onChangeText(e, formField, formField.key, key)} value={formField.value} error={errors[formField.key]} readonly={formField.readonly} parentValue={formFields.find((ff) => ff.key === "country")?.value} style={styles.container} />
                 break
             case "citySelection":
-                return <CityPicker key={formField.key} onChangeText={(e, key) => onChangeText(e, formField, formField.key, key)} value={formField.value} error={errors[formField.key]} readonly={formField.readonly} parentValue={{country: formFields.find((ff) =>  ff.key === "country")?.value, state: formFields.find((ff) => ff.key === "state")?.value}} />
+                return <CityPicker key={formField.key} onChangeText={(e, key) => onChangeText(e, formField, formField.key, key)} value={formField.value} error={errors[formField.key]} readonly={formField.readonly} parentValue={{country: formFields.find((ff) =>  ff.key === "country")?.value, state: formFields.find((ff) => ff.key === "state")?.value}} style={styles.container} />
                 break
             case "dropdown":
                 return <Dropdown options={formField.options ? formField.options: []} multiple={formField.multiple} value={formField.value} key={formField.key} style={styles.container} onChangeText={(e) => onChangeText(e, formField, formField.key)} error={errors[formField.key]} listModal={formField.listModal} search={formField.search} apiDetails={formField.apiDetails} placeholder={formField.label} readonly={formField.readonly} />
@@ -191,7 +191,11 @@ export default function Forms({formFields, formState, setFormState, errors, setE
             case "barcode":
                 return <BarcodeInput value={formField.value} onChangeText={(e) => onChangeText(e, formField,formField.key)} key={formField.key} placeholder={formField.label} style={styles.container} name={formField.name} readonly={formField.readonly} error={errors[formField.key]} iconReadonly={formField.iconReadonly} />
             case "checkbox":
-                return (<Checkbox key={formField.key} value={formField.value} label={formField.label} onChangeText={(e) => onChangeText(e, formField,formField.key)} readonly={formField.readonly} terms={formField.terms} border={formField.border} />)
+                return (
+                <View style={{marginHorizontal: scaleSM(10)}}>
+                    <Checkbox key={formField.key} value={formField.value} label={formField.label} onChangeText={(e) => onChangeText(e, formField,formField.key)} readonly={formField.readonly} terms={formField.terms} border={formField.border} />
+                    
+                </View>)
                 break;
             case "signaturePad":
                 return <SignPad value={formField.value} key={formField.key} onChangeText={(e) => onChangeText(e, formField,formField.key)} readonly={formField.readonly} label={formField.label} />
@@ -224,19 +228,19 @@ export default function Forms({formFields, formState, setFormState, errors, setE
             case "twoColumn":
                 if(formField.component){
                     const length = formField.component.length
-                    return <View style={[styles.twoColumn]}>
+                    return <View style={[styles.twoColumn, {marginHorizontal: scaleSM(10), marginBottom: scaleSM(20)}]}>
                         {
                             formField.component.map((comp: any) => {
                                 // console.log("Find nested component ", formField.component.find((ff: any) => ff.key === "state"))
                                 switch (comp.type) {
                                     case "countrySelection":
                                         return <View style={[length === 2 ? styles.width48 : styles.width25]} key={comp.key}>
-                                            <CountryPicker key={comp.key} onChangeText={(e, key) => onChangeText(e, comp, comp.key, key, formField.key)} value={comp.value} error={errors[comp.key]} readonly={comp.readonly} />
+                                            <CountryPicker key={comp.key} onChangeText={(e, key) => onChangeText(e, comp, comp.key, key, formField.key)} value={comp.value} error={errors[comp.key]} readonly={comp.readonly} style={styles.container} />
                                         </View>
                                     
                                     case "stateSelection":
                                         return <View style={[length === 2 ? styles.width48 : styles.width25]} key={comp.key}>
-                                            <StatePicker key={comp.key} onChangeText={(e, key) => onChangeText(e, comp, comp.key, key, formField.key)} value={comp.value} error={errors[comp.key]} readonly={comp.readonly} parentValue={formFields.find((ff) => ff.key === "country")?.value} />
+                                            <StatePicker key={comp.key} onChangeText={(e, key) => onChangeText(e, comp, comp.key, key, formField.key)} value={comp.value} error={errors[comp.key]} readonly={comp.readonly} parentValue={formFields.find((ff) => ff.key === "country")?.value}  />
                                             
                                         </View>
                                         break;
@@ -247,18 +251,18 @@ export default function Forms({formFields, formState, setFormState, errors, setE
                                     case "text":
                                     case "number":
                                         return <View style={[length === 2 ? styles.width48 : styles.width25]} key={comp.key}>
-                                            <Input key={comp.key} value={comp.value} onChangeText={(e) => onChangeText(e, comp, comp.key, null, formField.key)} placeholder={comp.label} error={errors[comp.key]} secureTextEntry={false} keyboardType={comp.type} style={styles.container} readonly={comp.readonly} />
+                                            <Input key={comp.key} value={comp.value} onChangeText={(e) => onChangeText(e, comp, comp.key, null, formField.key)} placeholder={comp.label} error={errors[comp.key]} secureTextEntry={false} keyboardType={comp.type} readonly={comp.readonly} />
                                         </View>
                                     case "dropdown":
                                         return <View style={[length === 2 ? styles.width48 : styles.width25]} key={comp.key}>
-                                            <Dropdown options={comp.options ? comp.options: []} multiple={comp.multiple} value={comp.value} key={comp.key} style={styles.container} onChangeText={(e) => onChangeText(e, comp, comp.key, null, formField.key)} error={errors[comp.key]} listModal={comp.listModal} search={comp.search} apiDetails={comp.apiDetails} placeholder={comp.label} readonly={comp.readonly} />
+                                            <Dropdown options={comp.options ? comp.options: []} multiple={comp.multiple} value={comp.value} key={comp.key} onChangeText={(e) => onChangeText(e, comp, comp.key, null, formField.key)} error={errors[comp.key]} listModal={comp.listModal} search={comp.search} apiDetails={comp.apiDetails} placeholder={comp.label} readonly={comp.readonly} />
                                             
                                         </View>
                                         break;
                                         
                                     case "date":
                                         return <View style={[length === 2 ? styles.width48 : styles.width25]} key={comp.key}>
-                                            <Datepicker value={comp.value} error={errors[comp.key]} onChangeText={(e) => onChangeText(e, comp, comp.key, null, formField.key)} key={comp.key} style={styles.container} readonly={comp.readonly} maxDate={comp.maxDate} placeholder={comp.label} />
+                                            <Datepicker value={comp.value} error={errors[comp.key]} onChangeText={(e) => onChangeText(e, comp, comp.key, null, formField.key)} key={comp.key} readonly={comp.readonly} maxDate={comp.maxDate} placeholder={comp.label} />
                                             
                                         </View>
                                     case "file":
@@ -301,14 +305,15 @@ export default function Forms({formFields, formState, setFormState, errors, setE
 const styles = StyleSheet.create({
     container: {
         marginBottom: 20,
-        zIndex: -5
+        zIndex: -5,
+        marginHorizontal: scaleSM(10)
     },
     twoColumn: {
         flexDirection: 'row',
         gap: 14
     },
     width48: {
-        width: "48%"
+        width: "47%"
     },
     width25: {
         width: "31%"

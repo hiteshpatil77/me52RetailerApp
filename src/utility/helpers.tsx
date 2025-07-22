@@ -2,6 +2,7 @@ import { AxiosResponse } from "axios"
 import { getCountries, getCountryCallingCode } from "libphonenumber-js"
 import { check, request, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import { Platform, Alert, Permission } from 'react-native';
+import { scale, moderateScale, verticalScale } from "react-native-size-matters"
 
 export const responseWrapper = (response: AxiosResponse<any, any>, name: string) => {
     if( response && response.data && response.data.success){
@@ -147,3 +148,6 @@ export const dateToString = (datetime: string) => {
 
 }
 
+export const scaleSM = (value: number) => scale(value)
+export const moderateScaleSM = (value: number, factor = 0) => moderateScale(value, factor)
+export const verticalScaleSM = (value: number) => verticalScale(value)

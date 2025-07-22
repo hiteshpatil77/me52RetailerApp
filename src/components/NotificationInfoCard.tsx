@@ -8,7 +8,8 @@ import Dot from './Dot';
 import { SCREEN_WIDTH } from '../constant';
 import { Button } from './Button';
 import UsageBar from './UsageBar';
-
+import NotificationDashboard from "../assets/notification icon.svg"
+import { scaleSM, verticalScaleSM } from '../utility/helpers';
 interface NotificationInfoCardProps {
   totalAmount: number;
   stats: { marketing: number; emi: number };
@@ -30,7 +31,8 @@ export const NotificationInfoCard = ({
         <View style={[styles.container]}>
           <View style={styles.topRow}>
             <View style={styles.labelRow}>
-              <Image source={require("../assets/notification_dashboard.png")} style={{ marginRight: 6 }} />
+              {/* <NotificationDashboard/> */}
+              <Image source={require("../assets/notification_icon_card.png")} style={{ marginRight: scaleSM(6), width: scaleSM(40), height: verticalScaleSM(40) }} />
               <Text variant="body" style={styles.label}>Notification</Text>
             </View>
           </View>

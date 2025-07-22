@@ -2,6 +2,7 @@ import { useTheme } from "../theme/ThemeProvider"
 import { DimensionValue, Image, StyleSheet, TextInput, View, ViewStyle } from "react-native"
 import { Input } from "./Input"
 import { width } from "../styles/styles"
+import { scaleSM } from "../utility/helpers"
 
 interface SearchInputProps {
     style?: ViewStyle,
@@ -35,6 +36,7 @@ const SearchInput = ({style, leftIcon, placeholder, widthP, onSearchInput, value
 const styles = StyleSheet.create({
     searchContainer: {
         flexDirection: 'row',
+        marginHorizontal: scaleSM(10)
     },
     searchIcon: {
         position: 'absolute',

@@ -8,6 +8,8 @@ import { addOrders, getKeyTypes } from "../services/orders"
 import Loader from "../components/Loader"
 import { SCREENS } from "../navigation/AppNavigator"
 import Overlay from "../components/Overlat"
+import Footer from "../components/Footer"
+import { scaleSM } from "../utility/helpers"
 
 interface OrderForm {
     name: string,
@@ -141,19 +143,32 @@ const AddOrder = ({route, navigation}: any) => {
                         <Loader center={true}/>
                     </Overlay>}
                 {(status === "SUCCESS" || status === "SUBMIT") && <View>
-                    <Forms formFields={orderForm} formState={orderForm} setFormState={setOrderForm} errors={errors} setErrors={setErrors} />
+                    <FlatList
+                        data={orderForm}
+                        renderItem={() => null}
+                        keyExtractor={(item) => item.key}
+                        ListHeaderComponent={() => (
+                            <>
+                            
+                                <Forms formFields={orderForm} formState={orderForm} setFormState={setOrderForm} errors={errors} setErrors={setErrors} />
+                                <Button variant="darker" title="Submit" onPress={handleSubmit} style={styles.btn} />
+                                <Footer/>
+                            </>
+                            
+                        )}
+                    />
                 </View>}
             </View>
-            <View style={styles.buttonRow}>
-                <Button variant="darker" title="Submit" onPress={handleSubmit} style={styles.btn} />
-            </View>
+            {/* <View style={styles.buttonRow}>
+            </View> */}
         </View>
     )
 }
 
 const styles = StyleSheet.create({
     orderContainer: {
-        flex: 1
+        flex: 1,
+        marginHorizontal: scaleSM(15)
     },
     contentContainer: {
         flex: 1
@@ -167,7 +182,8 @@ const styles = StyleSheet.create({
       },
       btn: {
         flex: 1,
-        marginHorizontal: 2,
+        marginHorizontal: scaleSM(2),
+        width: "98%"
       },
 })
 

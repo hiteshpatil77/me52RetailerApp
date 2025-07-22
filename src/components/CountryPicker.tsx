@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, Text } from 'react-native';
+import { View, StyleSheet, Text, ViewStyle, InteractionManager } from 'react-native';
 import DropDownPicker, { ValueType } from 'react-native-dropdown-picker';
 import { Country, State, City } from 'country-state-city';
 import { useTheme } from '../theme/ThemeProvider';
@@ -12,11 +12,12 @@ interface LocationPickerProps {
     onChangeText: (text: any, key: string) => void,
     value: string,
     name?: string,
-    readonly?: boolean
+    readonly?: boolean,
+    style?: ViewStyle
 }
 
 
-const CountryPicker = ({error, onChangeText, value, name, readonly}: LocationPickerProps) => {
+const CountryPicker = ({error, onChangeText, value, name, readonly,style}: LocationPickerProps) => {
   const [countries, setCountries] = useState([] as any);
   // const [states, setStates] = useState([] as any);
   // const [cities, setCities] = useState([] as any);
@@ -32,16 +33,24 @@ const CountryPicker = ({error, onChangeText, value, name, readonly}: LocationPic
   const {colors, theme} = useTheme()
 
   useEffect(() => {
-    const allCountries = Country.getAllCountries().map((c) => ({
-      label: `${c.name}`,
-      value: c.isoCode
-    }));
-    setCountries(allCountries);
-    if(value && typeof value == "string" && selectedCountry !== value){
-      console.log("Setting up country ", value, "all countries ", allCountries)
-      setSelectedCountry((value as string).toUpperCase())
+    
+    const task = InteractionManager.runAfterInteractions(() => {
+      const allCountries = Country.getAllCountries().map((c) => ({
+        label: `${c.name}`,
+        value: c.isoCode
+      }));
+      setCountries(allCountries);
+      if(value && typeof value == "string" && selectedCountry !== value){
+        console.log("Setting up country ", value, "all countries ", allCountries)
+        setSelectedCountry((value as string).toUpperCase())
+      }
+    })
+    
+    return () => {
+      task.cancel()
     }
-  }, []);
+    
+  }, [value]);
   
   // useEffect(() => {
   //   if(selectedCountry){
@@ -163,7 +172,7 @@ const CountryPicker = ({error, onChangeText, value, name, readonly}: LocationPic
   // console.log("Country error ", error, " values ", value, "readonly", readonly)
   
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, style]}>
       {/* <Text style={[styles.label, {color: colors.text}]}>Country</Text> */}
       <DropDownPicker
         open={openCountry}
@@ -179,7 +188,7 @@ const CountryPicker = ({error, onChangeText, value, name, readonly}: LocationPic
         searchable
         disabled={readonly}
         searchPlaceholder='Search Country'
-        onOpen={loadCountry}
+        // onOpen={loadCountry}
         onChangeValue={(e) => {
           if(e != value){
             onChangeText(e, "country")

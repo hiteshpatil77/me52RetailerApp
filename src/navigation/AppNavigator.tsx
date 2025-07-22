@@ -16,6 +16,9 @@ import Test from '../screens/Test';
 import AddNotification from '../screens/AddNotifications';
 import { Image, TouchableOpacity, View } from 'react-native';
 import ListNotification from '../screens/ListNotifications';
+import Profile from "../assets/inscreen_profile.svg"
+import NotificationIcon from "../assets/inscreen_notification.svg"
+import { scaleSM, verticalScaleSM } from '../utility/helpers';
 // Import your FAQ and Support screens here
 // import { FAQScreen } from '../screens/FAQScreen';
 // import { SupportScreen } from '../screens/SupportScreen';
@@ -123,16 +126,20 @@ const TabNavigator = () => {
             elevation: 0
           },
           headerLeft: () => (
-            <Image source={require("../assets/me52_icon.png")} width={52} height={38} style={{marginLeft: 32}} />
+            <View style={{width:scaleSM(150), height: verticalScaleSM(50)}}>
+              <Image source={require("../assets/ME_SECURE_LOGO.png")} resizeMode='contain' style={{width: "100%", height: "100%"}} />
+            </View>
           ),
           
           headerRight: () => (
             <View style={{flexDirection: "row"}}>
               <TouchableOpacity activeOpacity={0.8} onPress={() => console.log("Notification clicked")}>
-                <Image source={require("../assets/notification_icon.png")} width={30} height={30} style={{}} />
+                {/* <Image source={require("../assets/notification_icon.png")} width={30} height={30} style={{}} /> */}
+                <NotificationIcon width={scaleSM(30)} height={verticalScaleSM(30)}/>
               </TouchableOpacity>
               <TouchableOpacity activeOpacity={0.8} onPress={() => console.log("Profile clicked")}>
-                <Image source={require("../assets/profile_icon.png")} width={30} height={30} style={{marginRight: 25, marginLeft: 10}} />
+                {/* <Profile style={{marginLeft: scaleSM(10), marginRight: scaleSM(10)}}/> */}
+                <Image source={require("../assets/profile_top_icon.png")} style={{marginRight: scaleSM(25), marginLeft: scaleSM(10), width: scaleSM(30), height: verticalScaleSM(30)}} />
               </TouchableOpacity>
             </View>
           )

@@ -15,6 +15,8 @@ import { SCREEN_WIDTH } from "../constant"
 import { addNotificationService } from "../services/notificattions"
 import Overlay from "../components/Overlat"
 import { SCREENS } from "../navigation/AppNavigator"
+import Footer from "../components/Footer"
+import { scaleSM, verticalScaleSM } from "../utility/helpers"
 
 type STATUS = "SUCCESS" | "LOADING" | "ERROR" | "API_LOADING"
 
@@ -356,7 +358,7 @@ const AddNotification = ({route, navigation}: {route: any, navigation: Navigatio
     }
     
     return (
-        <View style={[root, {marginTop: 70}]}>
+        <View style={[root, {marginTop: verticalScaleSM(70)}]}>
             <View style={[root]}>
                 {/* <Card style={normalCard}> */}
                     {/* <ScrollView> */}
@@ -372,7 +374,7 @@ const AddNotification = ({route, navigation}: {route: any, navigation: Navigatio
                     {status === "API_LOADING" && <Overlay>
                         <Loader center={true}/>
                     </Overlay>}
-                    <View style={[{marginHorizontal: 25}]}>
+                    <View style={[{marginHorizontal: scaleSM(15)}]}>
                         <FlatList
                             data={showSelectedList === "select_more" ? usersList['uList'] : usersList['selectedUserList']}
                             renderItem={status === "SUCCESS" && !notification.find((noti) => noti.key === "allUsers")?.value ? renderItems: null}
@@ -395,6 +397,12 @@ const AddNotification = ({route, navigation}: {route: any, navigation: Navigatio
                                     {status === "LOADING" && <Loader/>}
                                 </View>
                             }
+                            ListFooterComponent={() => (
+                                <View>
+                                    <Button variant="darker" title="Submit" onPress={() => handleSubmit()} style={{width: "95%", marginHorizontal: scaleSM(10)}}/>
+                                    <Footer/>
+                                </View>
+                            )}
                         />
                     </View>
                             
@@ -403,7 +411,6 @@ const AddNotification = ({route, navigation}: {route: any, navigation: Navigatio
                 {/* </Card> */}
             </View>
             {/* <View> */}
-                <Button variant="darker" title="Submit" onPress={() => handleSubmit()} fullWidth={true}/>
             {/* </View> */}
         </View>
     )
@@ -423,6 +430,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         borderRadius: 5,
         marginBottom: 20,
+        marginHorizontal: scaleSM(10),
         alignItems:'center'
     },
     contentContainer: {

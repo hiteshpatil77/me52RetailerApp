@@ -105,9 +105,9 @@ export const AdminDashboardScreen = () => {
         </View>
       </View> */}
       {/* Scrollable Content */}
-        <ImageSlider />
       <ScrollView contentContainerStyle={{ paddingLeft: 25, paddingRight: 25}} showsVerticalScrollIndicator={false}>
         {/* Image Slider */}
+        <ImageSlider />
         <SearchInput leftIcon={true} value={search} onSearchInput={onSearchChange} placeholder='Search Users...' />
         {/* User Info Section */}
         <MobilType onAndroid={() => {}} oniOS={() => {}} />

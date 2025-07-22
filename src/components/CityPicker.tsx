@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, Text } from 'react-native';
+import { View, StyleSheet, Text, ViewStyle } from 'react-native';
 import DropDownPicker, { ValueType } from 'react-native-dropdown-picker';
 import { Country, State, City } from 'country-state-city';
 import { useTheme } from '../theme/ThemeProvider';
@@ -17,11 +17,12 @@ interface LocationPickerProps {
     parentValue: {
         country?: string,
         state?: string
-    }
+    },
+    style?: ViewStyle
 }
 
 
-const CityPicker = ({error, onChangeText, value, name, readonly, parentValue}: LocationPickerProps) => {
+const CityPicker = ({error, onChangeText, value, name, readonly, parentValue, style}: LocationPickerProps) => {
   const [cities, setCities] = useState([] as any);
 
   const [selectedCity, setSelectedCity] = useState<any>('');
@@ -96,7 +97,7 @@ const CityPicker = ({error, onChangeText, value, name, readonly, parentValue}: L
   // console.log("Country error ", error, " values ", value, "readonly", readonly, parentValue)
   
   return (
-    <View style={styles.container}>
+    <View style={[styles.container]}>
           <DropDownPicker
             open={openCity}
             setOpen={setOpenCity}
@@ -143,7 +144,7 @@ const styles = StyleSheet.create({
   container: {
     zIndex: 100,
     // minHeight: 100
-    marginBottom: 20
+    // marginBottom: 20
   },
   label: {
     fontSize: 15,

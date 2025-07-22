@@ -10,6 +10,8 @@ import loginService from '../services/login';
 import { jwtDecode } from 'jwt-decode';
 import { setStore } from '../services/asyncStorage';
 import { useAuth } from '../context/AuthContext';
+import PhoneNumber from '../components/PhoneNumber';
+import { CountryCode, getCountryCallingCode } from 'libphonenumber-js';
 
 interface LoginScreenProps {
   onLoginSuccess?: (value: boolean) => void;
@@ -18,8 +20,11 @@ interface LoginScreenProps {
 export const LoginScreen = ({onLoginSuccess}: LoginScreenProps) => {
   const {theme, toggleTheme, colors} = useTheme();
   const { settingUsers } = useAuth()
-  const [email, setEmail] = useState(__DEV__ ? 'kalpesh@gmail.com' : '');
-  const [password, setPassword] = useState(__DEV__ ? 'Test@123' : '');
+  const [phoneNumber, setPhoneNumber] = useState(__DEV__ ? {countryCode: 'IN', phoneNumber: '9999999999'} : {
+    countryCode: 'IN',
+    phoneNumber: ''
+  });
+  const [password, setPassword] = useState(__DEV__ ? 'Admin@me52' : '');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showForgot, setShowForgot] = useState(false);
@@ -27,7 +32,8 @@ export const LoginScreen = ({onLoginSuccess}: LoginScreenProps) => {
   const onLogin = async () => {
     try {
       setLoading(true);
-      const response = await loginService({email, password})
+      const phonenumber = `${getCountryCallingCode(phoneNumber.countryCode as CountryCode)}${phoneNumber.phoneNumber}`
+      const response = await loginService({phonenumber, password})
       const token = response.token
       const type = response.type
       const decodedToken = jwtDecode(token)
@@ -73,12 +79,12 @@ export const LoginScreen = ({onLoginSuccess}: LoginScreenProps) => {
       </View>
       <Card style={styles.card}>
         <Text variant="heading" style={styles.title}>Sign In</Text>
-        <Input
-          label="Email"
-          value={email}
-          onChangeText={setEmail}
+        <PhoneNumber
+          label="Phone Number"
+          value={phoneNumber}
+          onChangeText={(e, key) => setPhoneNumber((prev) => ({...prev, [key as keyof typeof phoneNumber]: e}))}
           placeholder="Enter your email"
-          error={error && !email ? error : ''}
+          error={error && !phoneNumber ? error : ''}
           style={styles.input}
         />
         <Input

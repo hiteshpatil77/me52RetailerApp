@@ -7,6 +7,8 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Dot from './Dot';
 import { Button } from './Button';
 import CircularChart from './CricularChart';
+import KeysDashboard from "../assets/keys icon.svg"
+import { scaleSM, verticalScaleSM } from '../utility/helpers';
 
 interface KeyInfoCardProps {
   totalAmount: number;
@@ -29,7 +31,7 @@ export const KeyInfoCard = ({
         <View style={[styles.container]}>
         <View style={styles.topRow}>
           <View style={styles.labelRow}>
-            <Image source={require("../assets/key_dashboard.png")} style={{marginRight: 6}} />
+            <Image source={require("../assets/key_icon_card.png")} style={{marginRight: scaleSM(6), width: scaleSM(40), height: verticalScaleSM(40)}} />
             <Text variant="body" style={styles.label}>Keys</Text>
           </View>
         </View>

@@ -89,7 +89,7 @@ export default function PhoneNumber({
           textInputStyle={styles.textInputStyle}
           codeTextStyle={[styles.codeTextStyle, {backgroundColor: colors.orange}]}
           flagButtonStyle={[styles.flagButtonStyle, {backgroundColor: colors.orange}]}
-          // countryPickerButtonStyle={{backgroundColor: colors.orange}}
+          countryPickerButtonStyle={{backgroundColor: colors.orange}}
           renderDropdownImage={renderDropdownImage()}
         />
         {showFakePlaceholder && (

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, Text } from 'react-native';
+import { View, StyleSheet, Text, ViewStyle } from 'react-native';
 import DropDownPicker, { ValueType } from 'react-native-dropdown-picker';
 import { Country, State, City } from 'country-state-city';
 import { useTheme } from '../theme/ThemeProvider';
@@ -14,11 +14,12 @@ interface LocationPickerProps {
     value: string,
     name?: string,
     readonly?: boolean
-    parentValue: string
+    parentValue: string,
+    style?: ViewStyle
 }
 
 
-const StatePicker = ({error, onChangeText, value, name, readonly, parentValue}: LocationPickerProps) => {
+const StatePicker = ({error, onChangeText, value, name, readonly, parentValue, style}: LocationPickerProps) => {
   const [states, setStates] = useState([] as any);
 //   const [cities, setCities] = useState([] as any);
 
@@ -98,7 +99,7 @@ const StatePicker = ({error, onChangeText, value, name, readonly, parentValue}: 
   // console.log("Country error ", error, " values ", value, "readonly", readonly)
   
   return (
-    <View style={styles.container}>
+    <View style={[styles.container]}>
 
           {/* <Text style={[styles.label, {color: colors.text}]}>State</Text> */}
           <DropDownPicker
@@ -146,7 +147,7 @@ const StatePicker = ({error, onChangeText, value, name, readonly, parentValue}: 
 const styles = StyleSheet.create({
   container: {
     zIndex: 100,
-    marginBottom: 20
+    // marginBottom: 20
     // minHeight: 100
   },
   label: {

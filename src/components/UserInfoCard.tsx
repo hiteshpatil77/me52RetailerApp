@@ -7,6 +7,9 @@ import {useTheme} from '../theme/ThemeProvider';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Dot from './Dot';
 import CircularChart from './CricularChart';
+import UserDashboard from "../assets/user icon.svg"
+import { scaleSM, verticalScaleSM } from '../utility/helpers';
+import UserInfoIcon from '../styles/UserInfo';
 // import CircularChart from './CricularChart';
 
 interface UserInfoCardProps {
@@ -25,6 +28,9 @@ export const UserInfoCard = ({
   onAddUser,
 }: UserInfoCardProps) => {
   const {colors, theme} = useTheme();
+  
+  const UserIcon = React.memo(() => (<UserDashboard/>))
+  
   return (
     <View style={styles.wrapper}>
       {userName && <Text variant="heading" style={styles.welcome}>Welcome Back, <Text style={{color: colors.primary}}>{userName}</Text></Text>}
@@ -33,7 +39,7 @@ export const UserInfoCard = ({
         <View style={[styles.container]}>
           <View style={styles.topRow}>
             <View style={styles.usersLabelRow}>
-              <Image source={require("../assets/card_user_icon.png")} style={{marginRight: 6}} />
+              <Image source={require("../assets/user_icon_card.png")} style={{marginRight: scaleSM(6)}} width={scaleSM(40)} height={verticalScaleSM(40)} />
               <Text variant="body" style={styles.usersLabel}>Users</Text>
             </View>
             {/* <Text variant="body" style={[styles.totalLabel, {color: colors.primary}]}>TOTAL: <Text style={[{fontWeight: 'bold'} as TextStyle]}>₹{totalAmount.toLocaleString()}</Text></Text> */}
