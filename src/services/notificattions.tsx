@@ -1,3 +1,4 @@
+import { getLogoutFn } from "../context/AuthContext"
 import axiosWrapper from "./axiosWrapper"
 
 export const addNotificationService = async (apiData: any, token?: string) => {
@@ -12,7 +13,12 @@ export const addNotificationService = async (apiData: any, token?: string) => {
             throw { name: "AddNotification", message: response.data}
         }
         
-    } catch (error) {
+    } catch (error: any) {
+        if(error.response.status === 401){
+            console.log("Calling logout here...")
+            const logout = getLogoutFn()
+            logout()
+        }
         throw error
     }
 }
@@ -38,7 +44,12 @@ export const getNotifications = async (apiData: any, token?: string, applyf?: an
             throw { name: "ListNotification", message: response.data}
         }
         
-    } catch (error) {
+    } catch (error: any) {
+        if(error.response.status === 401){
+            console.log("Calling logout here...")
+            const logout = getLogoutFn()
+            logout()
+        }
         throw error
     }
 }

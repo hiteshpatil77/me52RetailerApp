@@ -1,5 +1,7 @@
+import { AxiosError } from "axios"
 import { responseWrapper } from "../utility/helpers"
 import axiosWrapper from "./axiosWrapper"
+import { getLogoutFn } from "../context/AuthContext"
 
 interface listCustomerI {
     id?: string,
@@ -65,7 +67,12 @@ export const getlistCustomers = async (apiData: listCustomerI, token?: string, f
             throw {name: "ListCustomers", message: response.data}
         }
         
-    } catch (error) {
+    } catch (error: any) {
+        if(error.response.status === 401){
+            console.log("Calling logout here...")
+            const logout = getLogoutFn()
+            logout()
+        }
         throw error
     }
 }
@@ -82,8 +89,13 @@ export const uploadCustomerProof = async (apiData:uploadFileI, token?: string) =
             throw {name: 'UploadCustomerProof', message: response.data}
         }
         
-    } catch (error) {
+    } catch (error: any) {
         console.log("Error while uploading image ", error)
+        if(error.response.status === 401){
+            console.log("Calling logout here...")
+            const logout = getLogoutFn()
+            logout()
+        }
         throw error
     }
 }
@@ -98,7 +110,12 @@ export const addCustomer = async (apiData: any, token?: string) => {
             throw {name: 'AddCustomer', message: response.data}
         }
         
-    } catch (error) {
+    } catch (error: any) {
+        if(error.response.status === 401){
+            console.log("Calling logout here...")
+            const logout = getLogoutFn()
+            logout()
+        }
         throw error
     }
 }
@@ -110,8 +127,13 @@ export const deleteCustomer = async(apiData: any, token?: string) => {
         const response = await axiosWrapper(token as string).deleteAxios(deleteCustomerUrl)
         console.log("Calling user called ", response.data)
         return responseWrapper(response, "DeleteCustomer")
-    } catch (error) {
+    } catch (error: any) {
         console.log("Delete customer error ", error)
+        if(error.response.status === 401){
+            console.log("Calling logout here...")
+            const logout = getLogoutFn()
+            logout()
+        }
         throw error
     }
 }
@@ -121,7 +143,12 @@ export const getCustomerDetails = async (apiData: any, token?: string) => {
         const customerDetailsUrl = `user/customer?customer=${apiData.id}`
         const response = await axiosWrapper(token as string).get(customerDetailsUrl)
         return responseWrapper(response, "GetCustomerDetails")
-    } catch (error) {
+    } catch (error: any) {
+        if(error.response.status === 401){
+            console.log("Calling logout here...")
+            const logout = getLogoutFn()
+            logout()
+        }
         throw error
     }
 }

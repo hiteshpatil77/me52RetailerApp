@@ -126,12 +126,12 @@ export default function Forms({formFields, formState, setFormState, errors, setE
                     return clonePrev
                     
                 }
-            console.log("Prev value when index -1 ", prev)
+            // console.log("Prev value when index -1 ", prev)
             return prev;
           }
           const updated = [...prev];
           let updatedIndex = updated[index]
-          console.log("Updated index data ", updatedIndex, " key ", key, " event ", event)
+        //   console.log("Updated index data ", updatedIndex, " key ", key, " event ", event)
           if(updatedIndex.value && typeof updatedIndex.value === "object" && !Array.isArray(updatedIndex.value)){
             const val = {...updatedIndex.value, [key as string]: event}
             updatedIndex = {
@@ -139,7 +139,7 @@ export default function Forms({formFields, formState, setFormState, errors, setE
                 value: val
             }
           } else if(updatedIndex.value && field.no_of_frames && Array.isArray(updatedIndex.value)){
-            console.log("Updating value of images")
+            // console.log("Updating value of images")
             updatedIndex = {
                 ...updatedIndex,
                 value: [...updatedIndex.value, event]
@@ -160,13 +160,14 @@ export default function Forms({formFields, formState, setFormState, errors, setE
     
     const renderForm = ({item, index}: any):any => {
         let formField = item
+        // console.log("Form field in renderForm ", formField)
         switch (formField.type) {
             case "text":
             case "number":
                 return <Input key={formField.key} value={formField.value} onChangeText={(e) => onChangeText(e, formField, formField.key)} placeholder={formField.label} error={errors[formField.key]} secureTextEntry={false} keyboardType={formField.type} style={styles.container} readonly={formField.readonly} icon={formField.showIcon} formData={formFields} />
         
             case "phonenumber":
-                return <PhoneNumber key={formField.key} onChangeText={(e, key) => onChangeText(e, formField, formField.key, key)} error={errors[formField.key]} value={{countryCode: formField.key === 'phoneNumber' ? formField.value['countryCode'] : formField.value['alternateCountryCode'], phoneNumber: formField.key === 'phoneNumber' ? formField.value['phoneNumber'] : formField.value['alternateNumber']}} placeholder={formField.label} name={{countryCode: formField.key === 'phonenumber' ? 'countryCode' : 'alternateCountryCode', phoneNumber: formField.key === 'phoneNumber' ? 'phoneNumber' :'alternateNumber'}} style={styles.container} readonly={formField.readonly} />
+                return <PhoneNumber key={formField.key} onChangeText={(e, key) => onChangeText(e, formField, formField.key, key)} error={errors[formField.key]} value={{countryCode: formField.key === 'phoneNumber' ? formField.value['countryCode'] : formField.value['alternateCountryCode'], phoneNumber: formField.key === 'phoneNumber' ? formField.value['phoneNumber'] : formField.value['alternateNumber']}} placeholder={formField.label} name={{countryCode: formField.key === 'phonenumber' ? 'countryCode' : 'alternateCountryCode', phoneNumber: formField.key === 'phoneNumber' ? 'phoneNumber' :'alternateNumber'}} style={{marginHorizontal: 10}} readonly={formField.readonly} />
                 break;
             case "countrySelection":
                 return <CountryPicker key={formField.key} onChangeText={(e, key) => onChangeText(e, formField, formField.key, key)} value={formField.value} error={errors[formField.key]} readonly={formField.readonly} style={styles.container} />
@@ -235,7 +236,7 @@ export default function Forms({formFields, formState, setFormState, errors, setE
                                 switch (comp.type) {
                                     case "countrySelection":
                                         return <View style={[length === 2 ? styles.width48 : styles.width25]} key={comp.key}>
-                                            <CountryPicker key={comp.key} onChangeText={(e, key) => onChangeText(e, comp, comp.key, key, formField.key)} value={comp.value} error={errors[comp.key]} readonly={comp.readonly} style={styles.container} />
+                                            <CountryPicker key={comp.key} onChangeText={(e, key) => onChangeText(e, comp, comp.key, key, formField.key)} value={comp.value} error={errors[comp.key]} readonly={comp.readonly} />
                                         </View>
                                     
                                     case "stateSelection":
@@ -288,7 +289,7 @@ export default function Forms({formFields, formState, setFormState, errors, setE
     }
     
     return (
-        <View>
+        <View style={{flex: 1}}>
             <KeyboardAvoidingView>
                 <FlatList
                     data={formFields}

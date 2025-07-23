@@ -16,7 +16,7 @@ import SearchInput from "../components/SearchInput"
 import Filter from "../assets/filter.svg"
 import BottomSheet, { BottomSheetModal, BottomSheetView } from "@gorhom/bottom-sheet"
 import ModalME52 from "../components/Modal"
-import { calculateEMISchedule } from "../utility/helpers"
+import { calculateEMISchedule, scaleSM } from "../utility/helpers"
 import AllFilter from "../assets/menu_all.svg"
 import AllFilterWhite from "../assets/menu_all_white.svg"
 import Uninstalled from "../assets/uninstall.svg"
@@ -180,7 +180,7 @@ const ListCustomer = ({route, navigation}: any) => {
     })
     
     const bottomSheetRef = useRef<BottomSheetModal>(null)
-    const snapPoints = useMemo(() => [600], [])
+    const snapPoints = useMemo(() => ["100%"], [])
     
     
     const fetchCustomer = async (mounted: boolean, filter = null) => {
@@ -462,7 +462,7 @@ const ListCustomer = ({route, navigation}: any) => {
     }, [])
     
     return (
-        <View style={{marginHorizontal: 15, flex: 1}}>
+        <View style={{flex: 1}}>
             {status == "LOADING" &&
                 (
                     // <View style={[styles.loaderContainer]}>
@@ -481,7 +481,7 @@ const ListCustomer = ({route, navigation}: any) => {
             {
                 ((status === "SUCCESS" || status === "NO_DATA") && (
                     <View style={{marginTop: "20%"}}>
-                        <View style={{flexDirection: "row", alignItems: "center", justifyContent: "space-between"}}>
+                        <View style={{flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginHorizontal: scaleSM(5)}}>
                             <SearchInput placeholder={"Search Users"} leftIcon={true} widthP={"82%"} onSearchInput={(value) => onSearchInput(value)} value={listCustomer.search} />
                             <TouchableOpacity style={[{width: 45, height: 50, backgroundColor: "#fff", borderRadius: 16, alignItems: "center", justifyContent: "center"}, boxShadow]} activeOpacity={0.8} onPress={openDrawer}>
                                 <Filter/>
@@ -496,15 +496,17 @@ const ListCustomer = ({route, navigation}: any) => {
                         }
                         {
                             status === "SUCCESS" && (
-                                <FlatList
-                                    data={listCustomer.data}
-                                    renderItem={renderItems}
-                                    keyExtractor={(item) => item._id}
-                                    style={{height: '90%'}}
-                                    // onEndReachedThreshold={0.6}
-                                    // onEndReached={handleLoadMore}
-                                    // ListFooterComponent={renderFooter}
-                                />
+                                <View style={{marginHorizontal: scaleSM(10)}}>
+                                    <FlatList
+                                        data={listCustomer.data}
+                                        renderItem={renderItems}
+                                        keyExtractor={(item) => item._id}
+                                        style={{height: '90%'}}
+                                        // onEndReachedThreshold={0.6}
+                                        // onEndReached={handleLoadMore}
+                                        // ListFooterComponent={renderFooter}
+                                    />
+                                </View>
                             )
                         }
                     </View>
@@ -518,11 +520,9 @@ const ListCustomer = ({route, navigation}: any) => {
                 snapPoints={snapPoints}
                 enablePanDownToClose={true}
             >
-                <BottomSheetView style={{flex: 1, marginHorizontal: 25}}>
+                <BottomSheetView style={{flex: 1}}>
                     {/* <Text style={{color: colors.text}}>Yayyy!!! drawer open</Text> */}
-                    <View>
-                        
-                    </View>
+                    <View style={{marginHorizontal: scaleSM(25)}}>
                     <View style={[styles.filterRow]}>
                         <TouchableOpacity onPress={() => onFilterChange("all", applyFilters.all)} style={[styles.filterContent, boxShadow, {backgroundColor: applyFilters.all ? colors.orange : '#fff'}]} activeOpacity={0.8}>
                             <Text style={[{color: applyFilters.all ? "#fff" : colors.textDarker, lineHeight: 24}, styles.margin6]}>All</Text>
@@ -553,8 +553,11 @@ const ListCustomer = ({route, navigation}: any) => {
                             {applyFilters.unlocked ? <UnlockfilterWhite/> : <Unlockfilter />}
                         </TouchableOpacity>
                     </View>
-                    <Forms formFields={filters} formState={filters} setFormState={setFilters} errors={errors} setErrors={setErrors}/>
-                    <Button variant="darker" title="Apply" onPress={() => handleApplyFilter(applyFilters)} fullWidth={true} />
+                    </View>
+                    <View style={{marginHorizontal: 15}}>
+                        <Forms formFields={filters} formState={filters} setFormState={setFilters} errors={errors} setErrors={setErrors}/>
+                        <Button variant="darker" title="Apply" onPress={() => handleApplyFilter(applyFilters)} fullWidth={true} />
+                    </View>
                 </BottomSheetView>
             </BottomSheetModal>
         </View>
@@ -643,7 +646,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         marginRight: 4
     },
-    filterContent: {width: 150, height: 55, backgroundColor: "#fff", flexDirection: 'row', paddingLeft: 20, justifyContent: "space-between"},
+    filterContent: {width: "47%", height: 55, backgroundColor: "#fff", flexDirection: 'row', paddingLeft: 20, justifyContent: "space-between"},
     margin6: {
         marginRight: 6
     },

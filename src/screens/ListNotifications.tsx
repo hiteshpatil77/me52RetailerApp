@@ -37,7 +37,7 @@ import Unlockfilter from '../assets/unlock_filter.svg';
 import UnlockfilterWhite from '../assets/unlock_filter_white.svg';
 import Filter from '../assets/filter.svg';
 import { useTheme } from '../theme/ThemeProvider';
-import { dateToString } from '../utility/helpers';
+import { dateToString, scaleSM } from '../utility/helpers';
 
 interface ListNotificationProps {
   route: any;

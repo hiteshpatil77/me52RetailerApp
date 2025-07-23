@@ -6,6 +6,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import { borderRadius, boxShadow } from '../styles/styles';
 import CaretDown from "../assets/caret-down.svg"
 import CaretUp from "../assets/caret-up.svg"
+import { scaleSM } from '../utility/helpers';
 
 
 interface LocationPickerProps {
@@ -32,21 +33,23 @@ const CityPicker = ({error, onChangeText, value, name, readonly, parentValue, st
   const {colors, theme} = useTheme()
   
   useEffect(() => {
-    if(parentValue?.country && parentValue.state){
-      const allCities = City.getCitiesOfState(parentValue.country as string, parentValue.state as string).map((c) => ({
-        label: c.name,
-        value: c.name,
-      }));
-      console.log("All cities ", allCities)
-      if(value && typeof value == "string"){
-        const city = allCities.find((allcity) => allcity.value.toLowerCase() == value)
-        console.log("City value from options ", city)
-        if(city){
-          setSelectedCity(city.value)
+    // setTimeout(() => {
+      if(parentValue?.country && parentValue.state){
+        const allCities = City.getCitiesOfState(parentValue.country as string, parentValue.state as string).map((c) => ({
+          label: c.name,
+          value: c.name,
+        }));
+        console.log("All cities ", allCities)
+        if(value && typeof value == "string"){
+          const city = allCities.find((allcity) => allcity.value.toLowerCase() == value)
+          console.log("City value from options ", city)
+          if(city){
+            setSelectedCity(city.value)
+          }
         }
+        setCities(allCities && allCities.length !== 0 ? allCities : [{label: "No City", value: undefined, disabled: true}]);
       }
-      setCities(allCities && allCities.length !== 0 ? allCities : [{label: "No City", value: undefined, disabled: true}]);
-    }
+    // }, 1150)
   }, [parentValue?.country, parentValue?.state])
 
   // useEffect(() => {
@@ -117,6 +120,21 @@ const CityPicker = ({error, onChangeText, value, name, readonly, parentValue, st
                 onChangeText(e, 'city')
               }
             }}
+            modalProps={{
+              animationType: 'slide',
+              presentationStyle: 'pageSheet'
+            }}
+            modalContentContainerStyle={{
+              backgroundColor: "#fff",
+              borderWidth: 0,
+              marginHorizontal: scaleSM(20),
+              borderTopLeftRadius: 20,
+              borderTopRightRadius: 20,
+              flexGrow: 1,
+              overflow: "hidden"
+            }}
+            searchContainerStyle={[{borderBottomWidth: 0, marginTop: scaleSM(15), padding: 0}]}
+            searchTextInputStyle={[boxShadow, {borderWidth: 0, backgroundColor: "#fff", paddingHorizontal: scaleSM(15), paddingVertical: scaleSM(5), marginHorizontal: scaleSM(5)}]}
             ArrowDownIconComponent={() => (
               <CaretDown/>
             )}

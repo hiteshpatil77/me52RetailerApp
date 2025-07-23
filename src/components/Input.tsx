@@ -4,7 +4,7 @@ import {useTheme} from '../theme/ThemeProvider';
 import { borderRadius, boxShadow } from '../styles/styles';
 import ShowIcon from "../assets/show-icon.svg"
 import { BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
-import { calculateEMISchedule } from '../utility/helpers';
+import { calculateEMISchedule, scaleSM } from '../utility/helpers';
 
 type InputProps = {
   label?: string;
@@ -18,10 +18,11 @@ type InputProps = {
   readonly?: boolean,
   searchPadding?: boolean,
   icon?: boolean
-  formData?: Array<any>
+  formData?: Array<any>,
+  phoneNumberPadding?: number
 };
 
-export const Input = ({label, value, onChangeText, placeholder, error, secureTextEntry, style, keyboardType, readonly, searchPadding, icon, formData}: InputProps) => {
+export const Input = ({label, value, onChangeText, placeholder, error, secureTextEntry, style, keyboardType, readonly, searchPadding, icon, formData, phoneNumberPadding}: InputProps) => {
   const {colors, theme} = useTheme();
   const bottomRef = useRef<BottomSheetModal>(null)
   const inputRef = useRef<TextInput>(null)
@@ -127,6 +128,7 @@ export const Input = ({label, value, onChangeText, placeholder, error, secureTex
           ref={inputRef}
           value={value}
           readOnly={readonly}
+          numberOfLines={1}
           onChangeText={(e) => onChangeText(e)}
           placeholder={placeholder}
           placeholderTextColor={theme === 'dark' ? '#BDBDBD' : colors.textDarker}
@@ -137,7 +139,7 @@ export const Input = ({label, value, onChangeText, placeholder, error, secureTex
             borderRadius,
             {
               backgroundColor: theme === 'dark' ? '#232323' : '#FFF',
-              paddingLeft: searchPadding ? 50 : 20,
+              paddingLeft: searchPadding ? 50 : phoneNumberPadding ? scaleSM(phoneNumberPadding) : 20,
               color: colors.text,
               // borderColor: error ? colors.error : colors.border,
               // shadowColor: theme === 'dark' ? colors.primary : undefined,

@@ -19,6 +19,9 @@ import ListNotification from '../screens/ListNotifications';
 import Profile from "../assets/inscreen_profile.svg"
 import NotificationIcon from "../assets/inscreen_notification.svg"
 import { scaleSM, verticalScaleSM } from '../utility/helpers';
+import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import CountryProvider from '../context/Country';
+import RippleSplash from '../components/SplashScreen';
 // Import your FAQ and Support screens here
 // import { FAQScreen } from '../screens/FAQScreen';
 // import { SupportScreen } from '../screens/SupportScreen';
@@ -53,7 +56,7 @@ export type OrderStackParamList = {
 };
 
 export type NotificationStackParamList = {
-  AddNotifiction: undefined;
+  AddNotification: undefined;
   ListNotification: undefined;
 };
 
@@ -73,13 +76,17 @@ const NotificationStackNav = createNativeStackNavigator<NotificationStackParamLi
 const Tab = createBottomTabNavigator()
 
 const CustomerStack = () => {
-  return (<CustomerStackNav.Navigator initialRouteName={SCREENS.ListCustomer as keyof CustomerStackParamList} screenOptions={{headerShown: false}}>
-    <CustomerStackNav.Screen name={SCREENS.ListCustomer as keyof CustomerStackParamList} component={ListCustomer} options={{headerShown: true}}></CustomerStackNav.Screen>
-    <CustomerStackNav.Screen name={SCREENS.AddCustomer as keyof CustomerStackParamList} component={AddCustomerScreen} options={{
-      headerShown: true
-    }}></CustomerStackNav.Screen>
-    <CustomerStackNav.Screen name={SCREENS.Barcode as keyof CustomerStackParamList} component={BarCodeScanner} options={{headerShown: true}} /> 
-  </CustomerStackNav.Navigator>)
+  return (
+    // <CountryProvider>
+      <CustomerStackNav.Navigator initialRouteName={SCREENS.ListCustomer as keyof CustomerStackParamList} screenOptions={{headerShown: false}}>
+        <CustomerStackNav.Screen name={SCREENS.ListCustomer as keyof CustomerStackParamList} component={ListCustomer} options={{headerShown: true}}></CustomerStackNav.Screen>
+        <CustomerStackNav.Screen name={SCREENS.AddCustomer as keyof CustomerStackParamList} component={AddCustomerScreen} options={{
+          headerShown: true,
+        }}></CustomerStackNav.Screen>
+        <CustomerStackNav.Screen name={SCREENS.Barcode as keyof CustomerStackParamList} component={BarCodeScanner} options={{headerShown: true}} /> 
+      </CustomerStackNav.Navigator>
+    // </CountryProvider>
+  )
 }
 
 const OrderStack = () => {
@@ -101,66 +108,76 @@ const NotificationStack = () => {
 }
 
 const TabNavigator = () => {
+  
+  const insets = useSafeAreaInsets()
+  
   return (
-    <Tab.Navigator screenOptions={{
-      tabBarStyle: {
-        backgroundColor: "#3C4049",
-        height: 100,
-        borderTopLeftRadius: 20,
-        borderTopRightRadius: 20,
-        paddingTop: 10
-      },
-      tabBarActiveTintColor: "#F39314",
-      tabBarInactiveTintColor: "#FFFFFF",
-      headerShown: false
-    }}>
-      <Tab.Group screenOptions={{headerShown: true}}>
-        <Tab.Screen name={SCREENS.AdminDashboard} component={AdminDashboardScreen} options={{
+    // <SafeAreaView style={{flex: 1}} edges={["bottom", "top"]}>
+      <Tab.Navigator screenOptions={{
+        tabBarStyle: {
+          backgroundColor: "#3C4049",
+          height: 100,
+          borderTopLeftRadius: 20,
+          borderTopRightRadius: 20,
+          paddingTop: 10,
+          // alignItems: 'center',
+          paddingBottom: insets.bottom
+        },
+        tabBarActiveTintColor: "#F39314",
+        tabBarInactiveTintColor: "#FFFFFF",
+        headerShown: false
+      }}>
+        {/* <Tab.Group screenOptions={{headerShown: true, tabBarStyle: {paddingBottom: insets.bottom, backgroundColor: "#3C4049", borderTopLeftRadius: 20,
+          borderTopRightRadius: 20, height: verticalScaleSM(100), paddingTop: verticalScaleSM(10)}}}> */}
+          <Tab.Screen name={SCREENS.AdminDashboard} component={AdminDashboardScreen} options={{
+            tabBarIcon: ({focused, color, size}) => {
+              return <Image source={require("../assets/home_icon.png")} style={{tintColor: color}} />
+            },
+            headerTitle: '',
+            headerStyle: {
+              backgroundColor: "#3C4049",
+              alignItems: 'flex-start',
+              elevation: 0
+            },
+            headerLeft: () => (
+              <View style={{width:scaleSM(150), height: verticalScaleSM(50)}}>
+                <Image source={require("../assets/ME_SECURE_LOGO.png")} resizeMode='contain' style={{width: "100%", height: "100%"}} />
+              </View>
+            ),
+            
+            headerRight: () => (
+              <View style={{flexDirection: "row"}}>
+                <TouchableOpacity activeOpacity={0.8} onPress={() => console.log("Notification clicked")}>
+                  {/* <Image source={require("../assets/notification_icon.png")} width={30} height={30} style={{}} /> */}
+                  <NotificationIcon width={scaleSM(30)} height={verticalScaleSM(30)}/>
+                </TouchableOpacity>
+                <TouchableOpacity activeOpacity={0.8} onPress={() => console.log("Profile clicked")}>
+                  {/* <Profile style={{marginLeft: scaleSM(10), marginRight: scaleSM(10)}}/> */}
+                  <View style={[{width: scaleSM(30), height: verticalScaleSM(30), marginHorizontal: scaleSM(15), marginTop: verticalScaleSM(2)}]}>
+                    <Image source={require("../assets/profile_top_icon.png")} style={{width: "100%", height: "100%"}} resizeMode='cover'/>
+                  </View>
+                </TouchableOpacity>
+              </View>
+            )
+          }} />
+        {/* </Tab.Group> */}
+        <Tab.Screen name={SCREENS.Notification} component={NotificationStack}  options={{
           tabBarIcon: ({focused, color, size}) => {
-            return <Image source={require("../assets/home_icon.png")} style={{tintColor: color}} />
+            return <Image source={require("../assets/marketing_icon.png")} style={{width: size, height: size, tintColor: color}} />
           },
-          headerTitle: '',
-          headerStyle: {
-            backgroundColor: "#3C4049",
-            alignItems: 'flex-start',
-            elevation: 0
-          },
-          headerLeft: () => (
-            <View style={{width:scaleSM(150), height: verticalScaleSM(50)}}>
-              <Image source={require("../assets/ME_SECURE_LOGO.png")} resizeMode='contain' style={{width: "100%", height: "100%"}} />
-            </View>
-          ),
-          
-          headerRight: () => (
-            <View style={{flexDirection: "row"}}>
-              <TouchableOpacity activeOpacity={0.8} onPress={() => console.log("Notification clicked")}>
-                {/* <Image source={require("../assets/notification_icon.png")} width={30} height={30} style={{}} /> */}
-                <NotificationIcon width={scaleSM(30)} height={verticalScaleSM(30)}/>
-              </TouchableOpacity>
-              <TouchableOpacity activeOpacity={0.8} onPress={() => console.log("Profile clicked")}>
-                {/* <Profile style={{marginLeft: scaleSM(10), marginRight: scaleSM(10)}}/> */}
-                <Image source={require("../assets/profile_top_icon.png")} style={{marginRight: scaleSM(25), marginLeft: scaleSM(10), width: scaleSM(30), height: verticalScaleSM(30)}} />
-              </TouchableOpacity>
-            </View>
-          )
         }} />
-      </Tab.Group>
-      <Tab.Screen name={SCREENS.Notification} component={NotificationStack}  options={{
-        tabBarIcon: ({focused, color, size}) => {
-          return <Image source={require("../assets/marketing_icon.png")} style={{width: size, height: size, tintColor: color}} />
-        },
-      }} />
-      <Tab.Screen name={SCREENS.Order} component={OrderStack} options={{
-        tabBarIcon: ({focused, color, size}) => {
-          return <Image source={require("../assets/order_icon.png")} style={{width: size, height: size, tintColor: color}} />
-        }
-      }} />
-      <Tab.Screen name={SCREENS.Customer} component={CustomerStack} options={{
-        tabBarIcon: ({focused, color, size}) => {
-          return <Image source={require("../assets/users_icon.png")} style={{tintColor: color}} />
-        },
-      }} />
-    </Tab.Navigator>
+        <Tab.Screen name={SCREENS.Order} component={OrderStack} options={{
+          tabBarIcon: ({focused, color, size}) => {
+            return <Image source={require("../assets/order_icon.png")} style={{width: size, height: size, tintColor: color}} />
+          }
+        }} />
+        <Tab.Screen name={SCREENS.Customer} component={CustomerStack} options={{
+          tabBarIcon: ({focused, color, size}) => {
+            return <Image source={require("../assets/users_icon.png")} style={{tintColor: color}} />
+          },
+        }} />
+      </Tab.Navigator>
+    // </SafeAreaView>
   )
 }
 
@@ -206,21 +223,47 @@ export const AppNavigator = () => {
     }
   }, [])
   
+  const [appReady, setAppReady] = useState(false)
+  
+  useEffect(() => {
+    console.log("Setting app ready true")
+    let timer = setTimeout(() => {
+      setAppReady(true)
+    }, 3000)
+    
+    return () => {
+      clearTimeout(timer)
+    }
+  }, [])
+  
+  if(!appReady){
+    return (
+      <RippleSplash/>
+      // <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
+      //   <View style={{backgroundColor: "#6C717A", width: 200, height: 200, borderRadius: 100, justifyContent: 'center', alignContent: 'center'}}>
+      //     <Image source={require("./src/assets/ME_SECURE_LOGO.png")} style={{width: 100, height: 100}} resizeMode='contain' />
+      //   </View>
+      // </View>
+    )
+  }
+  
   return (
-    <NavigationContainer>
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
-        {!isLoggedIn ? (
-          <Stack.Screen name={SCREENS.Login}>
-            {() => <LoginScreen onLoginSuccess={(e) => handleLoggedIn(e)} />}
-          </Stack.Screen>
-        ) : (
-          // <Stack.Group>
-          <Stack.Screen name='MainTabs' component={TabNavigator}/>
-              
-          // </Stack.Group> 
-        )}
-      </Stack.Navigator>
-    </NavigationContainer>
+    <SafeAreaView style={{flex: 1}} edges={["bottom", "top"]} >
+      <NavigationContainer>
+        <Stack.Navigator screenOptions={{ headerShown: false }}>
+          {!isLoggedIn ? (
+            <Stack.Screen name={SCREENS.Login}>
+              {() => <LoginScreen onLoginSuccess={(e) => handleLoggedIn(e)} />}
+            </Stack.Screen>
+          ) : (
+            // <Stack.Group>
+            <Stack.Screen name='MainTabs' component={TabNavigator}/>
+                
+            // </Stack.Group> 
+          )}
+        </Stack.Navigator>
+      </NavigationContainer>
+    </SafeAreaView>
   );
 };
 

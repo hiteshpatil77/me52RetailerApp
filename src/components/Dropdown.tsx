@@ -9,6 +9,7 @@ import { borderRadius, boxShadow } from "../styles/styles"
 import CaretDown from "../assets/caret-down.svg"
 import CaretUp from "../assets/caret-up.svg"
 import { fetchLedger } from "../services/ledger"
+import { scaleSM } from "../utility/helpers"
 interface DropdownProps {
     label?: string,
     error?: string,
@@ -260,6 +261,21 @@ const Dropdown = ({label, error, onChangeText, value, options, multiple, style, 
                arrowIconContainerStyle={{
                 marginRight: 20,
                }}
+                modalProps={{
+                  animationType: 'slide',
+                  presentationStyle: 'pageSheet'
+                }}
+                modalContentContainerStyle={{
+                  backgroundColor: "#fff",
+                  borderWidth: 0,
+                  marginHorizontal: scaleSM(20),
+                  borderTopLeftRadius: 20,
+                  borderTopRightRadius: 20,
+                  flexGrow: 1,
+                  overflow: "hidden"
+                }}
+                searchContainerStyle={[{borderBottomWidth: 0, marginTop: scaleSM(15), padding: 0}]}
+                searchTextInputStyle={[boxShadow, {borderWidth: 0, backgroundColor: "#fff", paddingHorizontal: scaleSM(15), paddingVertical: scaleSM(5), marginHorizontal: scaleSM(5)}]}
                ActivityIndicatorComponent={() => <ActivityIndicator size={36}/>}
                style={[{
                 backgroundColor: theme == 'dark' ? '#232323' : '#FFF',

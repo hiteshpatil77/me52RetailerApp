@@ -1,3 +1,4 @@
+import { getLogoutFn } from "../context/AuthContext"
 import { responseWrapper } from "../utility/helpers"
 import axiosWrapper from "./axiosWrapper"
 
@@ -27,7 +28,12 @@ export const getlistOrder = async (apiData: listOrderI, token?: string) => {
         }else{
             throw {name: 'listOrder', messgae: response.data}
         }
-    } catch (error) {
+    } catch (error: any) {
+        if(error.response.status === 401){
+            console.log("Calling logout here...")
+            const logout = getLogoutFn()
+            logout()
+        }
         throw error
     }
 }
@@ -43,7 +49,12 @@ export const getKeyTypes = async (apiData: listOrderI, token?: string) => {
             throw {name: 'getKeyTypes', message: response.data}
         }
         
-    } catch (error) {
+    } catch (error: any) {
+        if(error.response.status === 401){
+            console.log("Calling logout here...")
+            const logout = getLogoutFn()
+            logout()
+        }
         throw error
     }
 }
@@ -55,7 +66,12 @@ export const addOrders = async (apiData: addOrderI, token?: string) => {
         const response = await axiosWrapper(token as string).post(addOrderUrl, apiData)
         return responseWrapper(response, "AddOrders")
         
-    } catch (error) {
+    } catch (error: any) {
+        if(error.response.status === 401){
+            console.log("Calling logout here...")
+            const logout = getLogoutFn()
+            logout()
+        }
         throw error
     }
 }

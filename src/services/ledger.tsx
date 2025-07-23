@@ -1,3 +1,4 @@
+import { getLogoutFn } from "../context/AuthContext"
 import axiosWrapper from "./axiosWrapper"
 
 export const fetchLedger = async (apiData: any, token?:string) => {
@@ -16,7 +17,12 @@ export const fetchLedger = async (apiData: any, token?:string) => {
             throw {name: "FetchLedger", message: response.data}
         }
         
-    } catch (error) {
+    } catch (error: any) {
+        if(error.response.status === 401){
+            console.log("Calling logout here...")
+            const logout = getLogoutFn()
+            logout()
+        }
         throw error
     }
 }

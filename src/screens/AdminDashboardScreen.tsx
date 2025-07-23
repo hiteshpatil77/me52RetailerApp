@@ -71,7 +71,7 @@ export const AdminDashboardScreen = () => {
   }
 
   return (
-    <SafeAreaView style={[styles.root]}> 
+    <View style={[styles.root]}> 
       {/* Navigation Drawer */}
       {drawerOpen && (
         <TouchableOpacity style={styles.drawerOverlay} activeOpacity={1} onPress={closeDrawer} />
@@ -152,7 +152,7 @@ export const AdminDashboardScreen = () => {
         {/* ...other dashboard content can go here... */}
         <Footer/>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, Alert, FlatList, Modal, ActivityIndicator } from 'react-native';
 // import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 // import ""
@@ -21,6 +21,7 @@ import Overlay from '../components/Overlat';
 import { getCountryCodeFromCallCode, isValidIMEI, scaleSM } from '../utility/helpers';
 import HeaderLeft from '../components/HeaderLeft';
 import Footer from '../components/Footer';
+import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 // type AddCustomerScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
 // type AddCustomerScreenRouteProp = RouteProp<RootStackParamList, 'Home'>;
 
@@ -58,6 +59,7 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
   const { colors } = useTheme();
   const { users } = useAuth()
   const [step, setStep] = useState(0);
+  const isFocused = useIsFocused()
   const [status, setStatus] = useState<STATUS>("SUCCESS")
   const [screen, setScreen] = useState("add")
   const [form, setForm] = useState({
@@ -568,6 +570,21 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
     }
   }, [route.params])
   
+  // useFocusEffect(useCallback(() => {
+  //   // if(screen === "add"){
+  //     // setStatus("LOADING")
+  //     // setScreen("update")
+  //     // let timer = setTimeout(() => {
+  //     //   setStatus("SUCCESS")
+  //     //   setScreen("added")
+  //     // }, 1000)
+  //     // return () => {
+  //     // clearTimeout(timer)
+  //     // setFormFieldStructure(form Structure)
+  //     }
+      
+  //   // }
+  // }, []))
   
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -950,20 +967,24 @@ export const AddCustomerScreen = ({route, navigation}: any) => {
         )}
         {/* <ScrollView keyboardShouldPersistTaps="handled" style={styles.formScroll} contentContainerStyle={{ paddingBottom: 12 }} nestedScrollEnabled> */}
           {/* {renderFields()} */}
-          <View style={[styles.formScroll]}>
-            <FlatList
+          { (status === "SUCCESS") && <View style={[styles.formScroll]}>
+            
+            {isFocused &&  <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled">
+              <Forms formFields={formFieldStructure} formState={form} setFormState={setFormFieldStructure} errors={errors} setErrors={setErrors} />
+              <Button variant="darker" title="Submit" onPress={handleSubmit} style={styles.btn} fullWidth={true} />
+              <Footer/>
+            </ScrollView>}
+            {/* <FlatList
               data={formFieldStructure}
               renderItem={() => null}
-              ListHeaderComponent={() => (
-                <View>
-                  <Forms formFields={formFieldStructure} formState={form} setFormState={setFormFieldStructure} errors={errors} setErrors={setErrors} />
-                  <Button variant="darker" title="Submit" onPress={handleSubmit} style={styles.btn} fullWidth={true} />
-                  <Footer/>
-                </View>
-              )}
+              ListHeaderComponent={isFocused ? () => (
+              ) : null}
+              ListHeaderComponentStyle={{flex: 1}}
               keyExtractor={(item) => item.key}
-            />
-          </View>
+              nestedScrollEnabled
+              keyboardShouldPersistTaps="handled"
+            /> */}
+          </View>}
           
             {/* <View style={styles.termsRow}>
               <TouchableOpacity onPress={() => handleInput('terms', !form.terms)} style={styles.checkbox}>
@@ -1019,7 +1040,7 @@ const styles = StyleSheet.create({
   },
   formScroll: {
     flex: 1,
-    // maxHeight: '85%',
+    maxHeight: '95%',
     // minHeight: 120,
   },
   termsRow: {

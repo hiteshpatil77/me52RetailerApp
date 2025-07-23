@@ -1,3 +1,4 @@
+import { getLogoutFn } from "../context/AuthContext"
 import axiosWrapper from "./axiosWrapper"
 
 export const getkeys = async (token?: string) => {
@@ -12,7 +13,12 @@ export const getkeys = async (token?: string) => {
         }
         
         
-    } catch (error) {
+    } catch (error: any) {
+        if(error.response.status === 401){
+            console.log("Calling logout here...")
+            const logout = getLogoutFn()
+            logout()
+        }
         throw error
     }
 }
@@ -27,7 +33,12 @@ export const keyLink = async (apiData: {user: string, keytype: string},token?:st
             throw {name: 'keyLink', message: response.data}
         }
         
-    } catch (error) {
+    } catch (error: any) {
+        if(error.response.status === 401){
+            console.log("Calling logout here...")
+            const logout = getLogoutFn()
+            logout()
+        }
         throw error
     }
 }

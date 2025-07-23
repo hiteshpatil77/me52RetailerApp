@@ -6,6 +6,8 @@ import { useTheme } from '../theme/ThemeProvider';
 import { borderRadius, boxShadow } from '../styles/styles';
 import CaretDown from "../assets/caret-down.svg"
 import CaretUp from "../assets/caret-up.svg"
+import { getCountry, scaleSM, verticalScaleSM } from '../utility/helpers';
+import { useCountry } from '../context/Country';
 
 interface LocationPickerProps {
     error?: string,
@@ -18,6 +20,7 @@ interface LocationPickerProps {
 
 
 const CountryPicker = ({error, onChangeText, value, name, readonly,style}: LocationPickerProps) => {
+  
   const [countries, setCountries] = useState([] as any);
   // const [states, setStates] = useState([] as any);
   // const [cities, setCities] = useState([] as any);
@@ -31,24 +34,23 @@ const CountryPicker = ({error, onChangeText, value, name, readonly,style}: Locat
   const [openCity, setOpenCity] = useState(false);
   
   const {colors, theme} = useTheme()
+  const {country} = useCountry() 
 
   useEffect(() => {
     
-    const task = InteractionManager.runAfterInteractions(() => {
-      const allCountries = Country.getAllCountries().map((c) => ({
-        label: `${c.name}`,
-        value: c.isoCode
-      }));
-      setCountries(allCountries);
+    // setTimeout(() => {
+      // const allCountries = Country.getAllCountries().map((c) => ({
+      //   label: `${c.name}`,
+      //   value: c.isoCode
+      // }));
+      // const country = getCountry()
+      console.log("Country from context", country)
+      setCountries(country);
       if(value && typeof value == "string" && selectedCountry !== value){
-        console.log("Setting up country ", value, "all countries ", allCountries)
+        console.log("Setting up country ", value, "all countries ", country)
         setSelectedCountry((value as string).toUpperCase())
       }
-    })
-    
-    return () => {
-      task.cancel()
-    }
+    // }, 1000)
     
   }, [value]);
   
@@ -200,6 +202,21 @@ const CountryPicker = ({error, onChangeText, value, name, readonly,style}: Locat
         ArrowUpIconComponent={() => {
           <CaretUp/>
         }}
+        modalProps={{
+          animationType: 'slide',
+          presentationStyle: 'pageSheet'
+        }}
+        modalContentContainerStyle={{
+          backgroundColor: "#fff",
+          borderWidth: 0,
+          marginHorizontal: scaleSM(20),
+          borderTopLeftRadius: 20,
+          borderTopRightRadius: 20,
+          flexGrow: 1,
+          overflow: "hidden"
+        }}
+        searchContainerStyle={[{borderBottomWidth: 0, marginTop: scaleSM(15), padding: 0}]}
+        searchTextInputStyle={[boxShadow, {borderWidth: 0, backgroundColor: "#fff", paddingHorizontal: scaleSM(15), paddingVertical: scaleSM(5), marginHorizontal: scaleSM(5)}]}
         arrowIconContainerStyle={{
           marginRight: 20,
          }}
@@ -283,7 +300,7 @@ const CountryPicker = ({error, onChangeText, value, name, readonly,style}: Locat
 const styles = StyleSheet.create({
   container: {
     zIndex: 100,
-    marginBottom: 20,
+    // marginBottom: 20,
   },
   label: {
     fontSize: 15,

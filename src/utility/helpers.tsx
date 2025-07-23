@@ -3,6 +3,7 @@ import { getCountries, getCountryCallingCode } from "libphonenumber-js"
 import { check, request, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import { Platform, Alert, Permission } from 'react-native';
 import { scale, moderateScale, verticalScale } from "react-native-size-matters"
+import { Country } from "country-state-city";
 
 export const responseWrapper = (response: AxiosResponse<any, any>, name: string) => {
     if( response && response.data && response.data.success){
@@ -151,3 +152,15 @@ export const dateToString = (datetime: string) => {
 export const scaleSM = (value: number) => scale(value)
 export const moderateScaleSM = (value: number, factor = 0) => moderateScale(value, factor)
 export const verticalScaleSM = (value: number) => verticalScale(value)
+
+let country: Array<{label: string, value: string}> | null = null
+export const setCountry = () => {
+  if(!country){
+    country = Country.getAllCountries().map((c) => ({label: c.name, value: c.isoCode}))
+  }
+}
+
+export const getCountry = () => {
+  return country
+}
+

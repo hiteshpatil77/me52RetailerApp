@@ -6,6 +6,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import { borderRadius, boxShadow } from '../styles/styles';
 import CaretDown from "../assets/caret-down.svg"
 import CaretUp from "../assets/caret-up.svg"
+import { scaleSM } from '../utility/helpers';
 
 
 interface LocationPickerProps {
@@ -34,17 +35,19 @@ const StatePicker = ({error, onChangeText, value, name, readonly, parentValue, s
   const {colors, theme} = useTheme()
   
   useEffect(() => {
-    if(parentValue){
-      const allStates = State.getStatesOfCountry(parentValue as string).map((s) => ({
-        label: s.name,
-        value: s.isoCode,
-      }));
-      console.log("All state ", allStates)
-      setStates(allStates && allStates.length !== 0 ? allStates : [{label: 'No State', value: undefined, disabled: true}]);
-      if(value && typeof value == "string"){
-        setSelectedState((value).toUpperCase())
+    // setTimeout(() => {
+      if(parentValue){
+        const allStates = State.getStatesOfCountry(parentValue as string).map((s) => ({
+          label: s.name,
+          value: s.isoCode,
+        }));
+        console.log("All state ", allStates)
+        setStates(allStates && allStates.length !== 0 ? allStates : [{label: 'No State', value: undefined, disabled: true}]);
+        if(value && typeof value == "string"){
+          setSelectedState((value).toUpperCase())
+        }
       }
-    }
+    // }, 1100)
   }, [parentValue])
 
   // useEffect(() => {
@@ -117,6 +120,21 @@ const StatePicker = ({error, onChangeText, value, name, readonly, parentValue, s
             disabled={readonly}
             searchPlaceholder='Search State'
             onOpen={() => loadState(parentValue as string)}
+            modalProps={{
+              animationType: 'slide',
+              presentationStyle: 'pageSheet'
+            }}
+            modalContentContainerStyle={{
+              backgroundColor: "#fff",
+              borderWidth: 0,
+              marginHorizontal: scaleSM(20),
+              borderTopLeftRadius: 20,
+              borderTopRightRadius: 20,
+              flexGrow: 1,
+              overflow: "hidden"
+            }}
+            searchContainerStyle={[{borderBottomWidth: 0, marginTop: scaleSM(15), padding: 0}]}
+            searchTextInputStyle={[boxShadow, {borderWidth: 0, backgroundColor: "#fff", paddingHorizontal: scaleSM(15), paddingVertical: scaleSM(5), marginHorizontal: scaleSM(5)}]}
             onChangeValue={(e) => {
               if(e != value){
                 onChangeText(e, 'state')
