@@ -8,6 +8,7 @@ interface listOrderI {
     pageno: number,
     sort: string,
     sortDirection: number
+    search?: string
 }
 
 interface addOrderI {
@@ -20,8 +21,13 @@ interface addOrderI {
 export const getlistOrder = async (apiData: listOrderI, token?: string) => {
     try {
 
-        const listUrl = `order/filteredList?pageno=${apiData.pageno}&pagesize=${apiData.pagesize}&sort=${apiData.sort}&sortdirection=${apiData.sortDirection}`
+        let listUrl = `order/filteredList?pageno=${apiData.pageno}&pagesize=${apiData.pagesize}&sort=${apiData.sort}&sortdirection=${apiData.sortDirection}`
         console.log("List url for order ", listUrl)
+        
+        if(apiData.search){
+           listUrl = `${listUrl}&search=${apiData.search}` 
+        }
+        
         const response = await axiosWrapper(token as string).get(listUrl)
 
         if (response && response.data && response.data.success == true) {

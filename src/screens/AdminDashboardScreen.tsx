@@ -3,7 +3,7 @@ import {View, StyleSheet, TouchableOpacity, Animated, Dimensions, Image, ScrollV
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useTheme} from '../theme/ThemeProvider';
 import {Text} from '../components/Text';
-import {useNavigation, NavigationProp} from '@react-navigation/native';
+import {useNavigation, NavigationProp, CommonActions} from '@react-navigation/native';
 
 import {ProfileIcon} from '../components/ProfileIcon';
 import {ImageSlider} from '../components/ImageSlider';
@@ -69,6 +69,29 @@ export const AdminDashboardScreen = () => {
   const onSearchChange = () => {
     
   }
+  
+  const onScreenNavigation = (parentScreen: string, screen: string) => {
+    navigation.navigate(parentScreen, {screen: screen})
+    setTimeout(() => {
+      navigation.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [
+            {
+              name: parentScreen,
+              state: {
+                routes: [
+                  {
+                    name: screen
+                  }
+                ]
+              }
+            }
+          ]
+        })
+      )
+    }, 100)
+  }
 
   return (
     <View style={[styles.root]}> 
@@ -115,34 +138,22 @@ export const AdminDashboardScreen = () => {
           // userName={users.name as string ?? "Admin"}
           totalAmount={123456}
           stats={{active: 900, inactive: 700, blocked: 900, uninstall: 200}}
-          onUserList={() => {navigation.navigate(SCREENS.Customer as keyof RootDrawerParamList, {
-            screen: SCREENS.ListCustomer
-          })}}
-          onAddUser={() => {navigation.navigate(SCREENS.Customer as keyof RootDrawerParamList, {
-            screen: SCREENS.AddCustomer
-          })}}
+          onUserList={() => onScreenNavigation(SCREENS.Customer, SCREENS.ListCustomer)}
+          onAddUser={() => onScreenNavigation(SCREENS.Customer, SCREENS.AddCustomer)}
         />
         {/* Key Info Section */}
         <KeyInfoCard
           totalAmount={50000}
           stats={{ unused: 120, used: 80, expiral: 10 }}
-          onManageKey={() => { navigation.navigate(SCREENS.Order as keyof RootDrawerParamList, {
-            screen: SCREENS.AddOrder
-          }) }}
-          onOrderKey={() => { navigation.navigate(SCREENS.Order as keyof RootDrawerParamList, {
-            screen: SCREENS.ListOrder
-          }) }}
+          onManageKey={() => onScreenNavigation(SCREENS.Order, SCREENS.AddOrder)}
+          onOrderKey={() => onScreenNavigation(SCREENS.Order, SCREENS.ListOrder)}
         />
         {/* Notification Info Section */}
         <NotificationInfoCard
           totalAmount={25000}
           stats={{ marketing: 5, emi: 3 }}
-          onManageNotification={() => { navigation.navigate(SCREENS.Notification as keyof RootDrawerParamList, {
-            screen: SCREENS.ListNotification
-          }) }}
-          onAddNotification={() => { navigation.navigate(SCREENS.Notification as keyof RootDrawerParamList, {
-            screen: SCREENS.AddNotification
-          }) }}
+          onManageNotification={() => onScreenNavigation(SCREENS.Notification, SCREENS.ListNotification)}
+          onAddNotification={() => onScreenNavigation(SCREENS.Notification, SCREENS.AddNotification)}
         />
         {/* FAQ & Support Card */}
         <FaqSupportCard

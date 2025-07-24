@@ -358,7 +358,7 @@ const AddNotification = ({route, navigation}: {route: any, navigation: Navigatio
     }
     
     return (
-        <View style={[root, {marginTop: verticalScaleSM(70)}]}>
+        <View style={[root, {marginTop: "20%"}]}>
             <View style={[root]}>
                 {/* <Card style={normalCard}> */}
                     {/* <ScrollView> */}

@@ -9,6 +9,8 @@ import { deleteOrder, getlistOrder } from "../services/orders"
 import NoDataFound from "../components/NoDataFound"
 import Loader from "../components/Loader"
 import ModalME52 from "../components/Modal"
+import HeaderLeft from "../components/HeaderLeft"
+import SearchInput from "../components/SearchInput"
 
 type STATUS = "LOADING" | "SUCCESS" | "ERROR" | "NO_DATA"
 
@@ -21,7 +23,8 @@ const ListOrder = ({ route, navigation }: any) => {
         pageno: 1,
         pagesize: 10,
         sort: 'name',
-        sortDirection: -1
+        sortDirection: -1,
+        search: ""
     })
     const [status, setStatus] = useState<STATUS>("NO_DATA")
     const [modalData, setModalData] = useState({
@@ -46,7 +49,8 @@ const ListOrder = ({ route, navigation }: any) => {
                     pageno: 1,
                     pagesize: listOrder.pagesize,
                     sort: listOrder.sort,
-                    sortDirection: listOrder.sortDirection
+                    sortDirection: listOrder.sortDirection,
+                    search: listOrder.search
                 }, users.token)
 
                 const listData = response.data;
@@ -78,7 +82,17 @@ const ListOrder = ({ route, navigation }: any) => {
         return () => {
             mounted = false
         }
-    }, [])
+    }, [listOrder.search])
+    
+    useEffect(() => {
+        navigation.setOptions({
+            title: "Orders",
+            headerTransparent: true,
+            headerLeft: () => (
+                <HeaderLeft navigation={navigation} />
+            )
+        })
+    }, [navigation])
 
     const handleLoadMore = () => {
         console.log("handleLoadMore");
@@ -169,6 +183,10 @@ const ListOrder = ({ route, navigation }: any) => {
         }
 
     }
+    
+    const onSearchInput = (value: string) => {
+        setListOrder((prev) => ({...prev, search: value}))
+    }
 
     const renderItems = ({ item }: any) => {
         return (
@@ -252,7 +270,7 @@ const ListOrder = ({ route, navigation }: any) => {
     }
 
     return (
-        <View>
+        <View style={{marginTop: "20%"}}>
             {status == "LOADING" &&
                 (
                     <View style={[styles.loaderContainer]}>
@@ -270,6 +288,12 @@ const ListOrder = ({ route, navigation }: any) => {
             {
                 (status === "SUCCESS" && (
                     <View>
+                        <SearchInput
+                            placeholder={'Search Orders'}
+                            leftIcon={true}
+                            onSearchInput={value => onSearchInput(value)}
+                            value={listOrder.search}
+                        />
                         <FlatList
                             data={listOrder.data}
                             renderItem={renderItems}

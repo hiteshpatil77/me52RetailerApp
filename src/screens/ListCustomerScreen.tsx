@@ -156,7 +156,7 @@ const ListCustomer = ({ route, navigation }: any) => {
         sortDirection: -1,
         search: ""
     })
-    const [status, setStatus] = useState<STATUS>("NO_DATA")
+    const [status, setStatus] = useState<STATUS>("LOADING")
     const [modalData, setModalData] = useState({
         type: "",
         visible: false,
@@ -225,42 +225,42 @@ const ListCustomer = ({ route, navigation }: any) => {
 
     useFocusEffect(useCallback(() => {
         let mounted = true
-        fetchCustomer(mounted)
+        
         return () => {
             console.log("Unmounting listCustomer....")
             mounted = false
             bottomSheetRef.current?.close()
-            setListCustomer({
-                data: [
+            // setListCustomer({
+            //     data: [
 
-                ] as Array<any>,
-                pageno: 1,
-                pagesize: 10,
-                sort: 'name',
-                sortDirection: -1,
-                search: ""
-            })
-            setStatus("NO_DATA")
-            setModalData({
-                type: "",
-                visible: false,
-                message: "",
-                name: "",
-                data: {
-                    category: "",
-                    item: ""
-                }
-            })
-            setFilters(filterFormStructure)
-            setErrors({})
-            setApplyFilters({
-                all: true,
-                active: false,
-                inactive: false,
-                locked: false,
-                unlocked: false,
-                uninstalled: false
-            })
+            //     ] as Array<any>,
+            //     pageno: 1,
+            //     pagesize: 10,
+            //     sort: 'name',
+            //     sortDirection: -1,
+            //     search: ""
+            // })
+            // setStatus("LOADING")
+            // setModalData({
+            //     type: "",
+            //     visible: false,
+            //     message: "",
+            //     name: "",
+            //     data: {
+            //         category: "",
+            //         item: ""
+            //     }
+            // })
+            // setFilters(filterFormStructure)
+            // setErrors({})
+            // setApplyFilters({
+            //     all: true,
+            //     active: false,
+            //     inactive: false,
+            //     locked: false,
+            //     unlocked: false,
+            //     uninstalled: false
+            // })
         }
     }, []))
 
@@ -470,7 +470,7 @@ const ListCustomer = ({ route, navigation }: any) => {
     }, [])
 
     return (
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, marginTop: "20%" }}>
             {status == "LOADING" &&
                 (
                     // <View style={[cardstyles.loaderContainer]}>
@@ -488,7 +488,7 @@ const ListCustomer = ({ route, navigation }: any) => {
             }
             {
                 ((status === "SUCCESS" || status === "NO_DATA") && (
-                    <View style={{ marginTop: "20%" }}>
+                    <View>
                         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginHorizontal: scaleSM(5) }}>
                             <SearchInput placeholder={"Search Users"} leftIcon={true} widthP={"82%"} onSearchInput={(value) => onSearchInput(value)} value={listCustomer.search} />
                             <TouchableOpacity style={[{ width: 45, height: 50, backgroundColor: "#fff", borderRadius: 16, alignItems: "center", justifyContent: "center" }, boxShadow]} activeOpacity={0.8} onPress={openDrawer}>

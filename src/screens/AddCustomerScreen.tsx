@@ -1015,7 +1015,7 @@ const styles = StyleSheet.create({
     flex: 1,
     // alignItems: 'center',
     // justifyContent: 'center',
-    marginTop: '15%'
+    marginTop: '20%'
     // backgroundColor: '#FFF8E1',
     // padding: 12,
   },
@@ -1023,7 +1023,7 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     maxWidth: 420,
-    padding: 25,
+    paddingHorizontal: 25,
     // borderRadius: 20,
     // shadowOpacity: 0.08,
     // shadowRadius: 8,

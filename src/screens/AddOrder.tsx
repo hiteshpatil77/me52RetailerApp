@@ -10,6 +10,7 @@ import { SCREENS } from "../navigation/AppNavigator"
 import Overlay from "../components/Overlat"
 import Footer from "../components/Footer"
 import { scaleSM } from "../utility/helpers"
+import HeaderLeft from "../components/HeaderLeft"
 
 interface OrderForm {
     name: string,
@@ -87,6 +88,16 @@ const AddOrder = ({ route, navigation }: any) => {
         }
 
     }, [])
+    
+    useEffect(() => {
+        navigation.setOptions({
+            title: "Add Order",
+            headerTransparent: true,
+            headerLeft: () => (
+                <HeaderLeft navigation={navigation} />
+            )
+        })
+    }, [navigation])
 
 
     const handleReset = () => {
@@ -169,7 +180,8 @@ const AddOrder = ({ route, navigation }: any) => {
 const styles = StyleSheet.create({
     orderContainer: {
         flex: 1,
-        marginHorizontal: scaleSM(15)
+        marginHorizontal: scaleSM(15),
+        marginTop: "20%"
     },
     contentContainer: {
         flex: 1

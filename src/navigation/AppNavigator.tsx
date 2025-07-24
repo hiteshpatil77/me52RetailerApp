@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { NavigationContainer, NavigatorScreenParams } from '@react-navigation/native';
+import { CommonActions, NavigationContainer, NavigatorScreenParams, useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { AdminDashboardScreen } from '../screens/AdminDashboardScreen';
@@ -22,6 +22,7 @@ import { scaleSM, verticalScaleSM } from '../utility/helpers';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import CountryProvider from '../context/Country';
 import RippleSplash from '../components/SplashScreen';
+import HeaderLeft from '../components/HeaderLeft';
 // Import your FAQ and Support screens here
 // import { FAQScreen } from '../screens/FAQScreen';
 // import { SupportScreen } from '../screens/SupportScreen';
@@ -91,9 +92,9 @@ const CustomerStack = () => {
 
 const OrderStack = () => {
   return (
-    <OrderStackNav.Navigator initialRouteName={SCREENS.ListOrder as keyof OrderStackParamList}>
-      <OrderStackNav.Screen name={SCREENS.ListOrder as keyof OrderStackParamList} component={ListOrder}/>
-      <OrderStackNav.Screen name={SCREENS.AddOrder as keyof OrderStackParamList} component={AddOrder} />
+    <OrderStackNav.Navigator initialRouteName={SCREENS.ListOrder as keyof OrderStackParamList} screenOptions={{headerShown: false}}>
+      <OrderStackNav.Screen name={SCREENS.ListOrder as keyof OrderStackParamList} component={ListOrder} options={{headerShown: true}} />
+      <OrderStackNav.Screen name={SCREENS.AddOrder as keyof OrderStackParamList} component={AddOrder} options={{headerShown: true}} />
     </OrderStackNav.Navigator>
   )
 }
@@ -161,21 +162,81 @@ const TabNavigator = () => {
             )
           }} />
         {/* </Tab.Group> */}
-        <Tab.Screen name={SCREENS.Notification} component={NotificationStack}  options={{
+        <Tab.Screen name={SCREENS.Notification} component={NotificationStack} options={{
           tabBarIcon: ({focused, color, size}) => {
             return <Image source={require("../assets/marketing_icon.png")} style={{width: size, height: size, tintColor: color}} />
-          },
-        }} />
+          }
+        }} listeners={({navigation, route}) => ({
+          tabPress: (e) => {
+            e.preventDefault()
+            navigation.dispatch(
+              CommonActions.navigate({
+                name: SCREENS.Notification,
+                params: {
+                  screen: SCREENS.ListNotification
+                }
+              })
+            )
+            // const state = navigation.getState()
+            // const isFocused = navigation.isFocused()
+            // const customerTab = state.routes.find(r => r.name === "Customer")
+            // if(isFocused && customerTab?.state?.type === "stack"){
+            //   navigation.navigate(SCREENS.Customer, {
+            //     screen: SCREENS.ListCustomer
+            //   })
+            // }
+          }
+        })}/>
         <Tab.Screen name={SCREENS.Order} component={OrderStack} options={{
           tabBarIcon: ({focused, color, size}) => {
             return <Image source={require("../assets/order_icon.png")} style={{width: size, height: size, tintColor: color}} />
           }
-        }} />
+        }} listeners={({navigation, route}) => ({
+          tabPress: (e) => {
+            e.preventDefault()
+            navigation.dispatch(
+              CommonActions.navigate({
+                name: SCREENS.Order,
+                params: {
+                  screen: SCREENS.ListOrder
+                }
+              })
+            )
+            // const state = navigation.getState()
+            // const isFocused = navigation.isFocused()
+            // const customerTab = state.routes.find(r => r.name === "Customer")
+            // if(isFocused && customerTab?.state?.type === "stack"){
+            //   navigation.navigate(SCREENS.Customer, {
+            //     screen: SCREENS.ListCustomer
+            //   })
+            // }
+          }
+        })} />
         <Tab.Screen name={SCREENS.Customer} component={CustomerStack} options={{
           tabBarIcon: ({focused, color, size}) => {
             return <Image source={require("../assets/users_icon.png")} style={{tintColor: color}} />
-          },
-        }} />
+          }
+        }} listeners={({navigation, route}) => ({
+          tabPress: (e) => {
+            e.preventDefault()
+            navigation.dispatch(
+              CommonActions.navigate({
+                name: SCREENS.Customer,
+                params: {
+                  screen: SCREENS.ListCustomer
+                }
+              })
+            )
+            // const state = navigation.getState()
+            // const isFocused = navigation.isFocused()
+            // const customerTab = state.routes.find(r => r.name === "Customer")
+            // if(isFocused && customerTab?.state?.type === "stack"){
+            //   navigation.navigate(SCREENS.Customer, {
+            //     screen: SCREENS.ListCustomer
+            //   })
+            // }
+          }
+        })} />
       </Tab.Navigator>
     // </SafeAreaView>
   )
@@ -257,8 +318,10 @@ export const AppNavigator = () => {
             </Stack.Screen>
           ) : (
             // <Stack.Group>
-            <Stack.Screen name='MainTabs' component={TabNavigator}/>
-                
+            // <>
+              <Stack.Screen name='MainTabs' component={TabNavigator}/>
+
+            // {/* </> */}
             // </Stack.Group> 
           )}
         </Stack.Navigator>

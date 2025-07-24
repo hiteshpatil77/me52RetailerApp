@@ -342,8 +342,8 @@ const ListNotification = ({ route, navigation }: ListNotificationProps) => {
   };
 
   return (
-    <View style={{ marginHorizontal: 15, flex: 1 }}>
-      <View style={{ marginTop: '20%', flex: 1 }}>
+    <View style={{ marginHorizontal: 15, marginTop: "20%", flex: 1 }}>
+      <View style={{ flex: 1 }}>
         <View
           style={{
             alignItems: 'center',
@@ -367,7 +367,7 @@ const ListNotification = ({ route, navigation }: ListNotificationProps) => {
             </View>
           </View>
           <SearchInput
-            placeholder={'Search Users'}
+            placeholder={'Search Notifications'}
             leftIcon={true}
             onSearchInput={value => onSearchInput(value)}
             value={listNotification.search}
