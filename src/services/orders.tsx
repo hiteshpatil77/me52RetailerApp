@@ -6,8 +6,8 @@ interface listOrderI {
     id?: string,
     pagesize: number,
     pageno: number,
-    sort: string,
-    sortDirection: number
+    sort?: string,
+    sortDirection?: number
     search?: string
 }
 
@@ -23,11 +23,11 @@ export const getlistOrder = async (apiData: listOrderI, token?: string) => {
 
         let listUrl = `order/filteredList?pageno=${apiData.pageno}&pagesize=${apiData.pagesize}&sort=${apiData.sort}&sortdirection=${apiData.sortDirection}`
         console.log("List url for order ", listUrl)
-        
-        if(apiData.search){
-           listUrl = `${listUrl}&search=${apiData.search}` 
+
+        if (apiData.search) {
+            listUrl = `${listUrl}&search=${apiData.search}`
         }
-        
+
         const response = await axiosWrapper(token as string).get(listUrl)
 
         if (response && response.data && response.data.success == true) {
@@ -42,6 +42,31 @@ export const getlistOrder = async (apiData: listOrderI, token?: string) => {
             const logout = getLogoutFn()
             logout()
         }
+        throw error
+    }
+}
+
+export const getOrderById = async (id: string, token?: string) => {
+    try {
+
+        let getByIdUrl = `order/${id}`
+        console.log("get Order by Id ", getByIdUrl)
+
+        const response = await axiosWrapper(token as string).get(getByIdUrl)
+
+        if (response && response.data && response.data.success == true) {
+            return response.data
+        } else {
+            throw { name: 'getOrderById', messgae: response.data }
+        }
+
+    } catch (error: any) {
+        if (error.response.status === 401) {
+            console.log("Calling logout here...")
+            const logout = getLogoutFn()
+            logout()
+        }
+        console.log(error.response);
         throw error
     }
 }
@@ -67,12 +92,29 @@ export const getKeyTypes = async (apiData: listOrderI, token?: string) => {
     }
 }
 
-export const addOrders = async (apiData: addOrderI, token?: string) => {
+export const addOrder = async (apiData: addOrderI, token?: string) => {
     try {
 
         const addOrderUrl = 'order/add'
         const response = await axiosWrapper(token as string).post(addOrderUrl, apiData)
         return responseWrapper(response, "AddOrders")
+
+    } catch (error: any) {
+        if (error.response.status === 401) {
+            console.log("Calling logout here...")
+            const logout = getLogoutFn()
+            logout()
+        }
+        throw error
+    }
+}
+
+export const updateOrder = async (apiData: addOrderI, token?: string) => {
+    try {
+
+        const addOrderUrl = 'order/update'
+        const response = await axiosWrapper(token as string).put(addOrderUrl, apiData)
+        return responseWrapper(response, "updateOrder")
 
     } catch (error: any) {
         if (error.response.status === 401) {

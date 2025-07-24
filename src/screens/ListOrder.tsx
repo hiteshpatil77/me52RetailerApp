@@ -11,6 +11,7 @@ import Loader from "../components/Loader"
 import ModalME52 from "../components/Modal"
 import HeaderLeft from "../components/HeaderLeft"
 import SearchInput from "../components/SearchInput"
+import { SCREENS, OrderStackParamList } from "../navigation/AppNavigator"
 
 type STATUS = "LOADING" | "SUCCESS" | "ERROR" | "NO_DATA"
 
@@ -83,7 +84,7 @@ const ListOrder = ({ route, navigation }: any) => {
             mounted = false
         }
     }, [listOrder.search])
-    
+
     useEffect(() => {
         navigation.setOptions({
             title: "Orders",
@@ -108,7 +109,6 @@ const ListOrder = ({ route, navigation }: any) => {
         }
         return null
     }
-
 
     const openModal = (type: string, toCall: string, item: any) => {
         let message = "You won’t be able to revert Customer!"
@@ -183,9 +183,15 @@ const ListOrder = ({ route, navigation }: any) => {
         }
 
     }
-    
+
     const onSearchInput = (value: string) => {
-        setListOrder((prev) => ({...prev, search: value}))
+        setListOrder((prev) => ({ ...prev, search: value }))
+    }
+
+    const redirectToOrderDetails = (orderId: string, viewOnly?: boolean) => {
+        navigation.navigate(SCREENS.AddEditOrder as keyof OrderStackParamList, {
+            orderId, viewOnly
+        });
     }
 
     const renderItems = ({ item }: any) => {
@@ -241,18 +247,15 @@ const ListOrder = ({ route, navigation }: any) => {
                 <View style={[styles.buttonContainer]}>
                     <Button
                         title={"View"}
-                        onPress={() => console.log("item")}
-                        // onPress={() => openModal("delete", item.is_blocked ? "unlock" : "lock", item)}
+                        onPress={() => redirectToOrderDetails(item._id, true)}
                         variant={item.is_blocked ? "outline_orange" : "orange"}
                         style={styles.buttonOrange}
-                        icon={"lock"}
                         left={true}
                         smaller={true}
                     />
                     <Button
                         title="Edit"
-                        onPress={() => console.log("item")}
-                        // onPress={() => openDetailPage(item)}
+                        onPress={() => redirectToOrderDetails(item._id)}
                         variant="outline_darker"
                         style={styles.button}
                         smaller={true}
@@ -270,7 +273,7 @@ const ListOrder = ({ route, navigation }: any) => {
     }
 
     return (
-        <View style={{marginTop: "20%"}}>
+        <View style={{ marginTop: "20%" }}>
             {status == "LOADING" &&
                 (
                     <View style={[styles.loaderContainer]}>
