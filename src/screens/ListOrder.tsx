@@ -1,17 +1,19 @@
 import { useTheme } from "../theme/ThemeProvider"
 import { useEffect, useState } from "react"
-import { ActivityIndicator, FlatList, Image, StyleSheet, Text, View } from "react-native"
+import { ActivityIndicator, FlatList, StyleSheet, Text, View } from "react-native"
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from "../constant"
 import { useAuth } from "../context/AuthContext"
+import { Button } from "../components/Button"
 import { Card } from "../components/Card"
-import { getlistOrder } from "../services/orders"
+import { deleteOrder, getlistOrder } from "../services/orders"
 import NoDataFound from "../components/NoDataFound"
 import Loader from "../components/Loader"
+import ModalME52 from "../components/Modal"
 
 type STATUS = "LOADING" | "SUCCESS" | "ERROR" | "NO_DATA"
 
-const ListOrder = ({route, navigation}: any) => {
-    
+const ListOrder = ({ route, navigation }: any) => {
+
     const { colors } = useTheme()
     const { users } = useAuth()
     const [listOrder, setListOrder] = useState({
@@ -22,33 +24,54 @@ const ListOrder = ({route, navigation}: any) => {
         sortDirection: -1
     })
     const [status, setStatus] = useState<STATUS>("NO_DATA")
-    
+    const [modalData, setModalData] = useState({
+        type: "",
+        visible: false,
+        message: "",
+        name: "",
+        data: {
+            category: "",
+            item: ""
+        }
+    })
+
     const fetchOrder = async (mounted: boolean) => {
-        if(mounted){
+        console.log("COMPONENET mounted ", mounted)
+        if (mounted) {
             setStatus("LOADING")
             try {
-                const response = await getlistOrder({id: users.id, pageno: listOrder.pageno, pagesize: listOrder.pagesize, sort: listOrder.sort, sortDirection: listOrder.sortDirection}, users.token)
-                
-                const listData = response.data
-                console.log("List data is here ", listData)
-                if(listData.length === 0){
+
+                const response = await getlistOrder({
+                    id: users.id,
+                    pageno: 1,
+                    pagesize: listOrder.pagesize,
+                    sort: listOrder.sort,
+                    sortDirection: listOrder.sortDirection
+                }, users.token)
+
+                const listData = response.data;
+
+                console.log("List data is here ", listData?.length);
+
+                if (listData.length === 0) {
                     setStatus("NO_DATA")
                     return;
                 }
-                
+
                 setListOrder((prev) => ({
-                    ...prev, 
+                    ...prev,
                     data: [...listData]
                 }))
+
                 setStatus("SUCCESS")
-                
+
             } catch (error) {
-                console.log("Error while listing customer ", error)
+                console.log("Error while listing orders ", error)
                 setStatus("ERROR")
             }
         }
     }
-    
+
     useEffect(() => {
         let mounted = true
         fetchOrder(mounted)
@@ -56,49 +79,191 @@ const ListOrder = ({route, navigation}: any) => {
             mounted = false
         }
     }, [])
-    
+
     const handleLoadMore = () => {
-        if(status !== "LOADING"){
-            setListOrder((prev) => ({...prev, pageno: prev.pageno + 1}))
-            fetchOrder(true)
+        console.log("handleLoadMore");
+        if (status !== "LOADING") {
+            setListOrder((prev) => ({ ...prev, pageno: prev.pageno + 1 }))
+            // fetchOrder(true)
         }
     }
-    
+
     const renderFooter = () => {
-        if(status === "LOADING"){
-            return <Loader/>
+        if (status === "LOADING") {
+            return <Loader />
         }
         return null
     }
-    
-    const renderItems = ({item}: any) => {
+
+
+    const openModal = (type: string, toCall: string, item: any) => {
+        let message = "You won’t be able to revert Customer!"
+        let name = "Delete"
+
+        if (type == "delete") {
+            if (toCall === "unlock") {
+                message = "You want to unlock the Order !"
+                name = "Yes"
+            } else if (toCall == "lock") {
+                message = "You want to lock the Order !"
+                name = "Yes"
+            }
+        }
+
+        setModalData((prev) => ({ ...prev, visible: true, type: type, message: message, name: name, data: { ...prev.data, category: toCall, item: item } }))
+    }
+
+    const deleteSelectedOrder = async (data: any) => {
+        try {
+            setModalData((prev) => ({ ...prev, visible: false }))
+            setStatus("LOADING")
+
+            const response = await deleteOrder({ _id: data.item._id }, users.token)
+            console.log("Delete customer response in list customer ", response)
+            if (response.success) {
+                const prevData = listOrder.data.filter((d) => d._id !== data.item._id)
+                setListOrder((prev) => ({ ...prev, data: prevData }))
+                if (prevData.length !== 0) {
+                    setStatus("SUCCESS")
+                } else {
+                    setStatus("NO_DATA")
+                }
+                setModalData((prev) => ({
+                    ...prev,
+                    visible: true,
+                    type: "success",
+                    message: "Your Order has been deleted successfully!",
+                    name: "Ok"
+                }))
+            } else {
+                console.log("Fail to delete customer ", response)
+            }
+
+
+        } catch (error) {
+            console.log("Error while deleting customer ", error)
+            setStatus("SUCCESS")
+        }
+    }
+
+    const onClose = () => {
+        setModalData((prev) => ({ ...prev, visible: false, type: "" }))
+    }
+
+    const onConfirm = async (data: { category: string, item: any }) => {
+
+        console.log("User confirmed ", data)
+        switch (data.category) {
+            case "delete":
+                //Delete customer
+                await deleteSelectedOrder(data)
+                break;
+
+            case "unlock":
+            case "lock":
+                //Lock/Unlock customer    
+
+                break
+            default:
+                break;
+        }
+
+    }
+
+    const renderItems = ({ item }: any) => {
         return (
             <Card key={item.id} style={styles.card}>
-                <View style={[styles.cardContainer]}>
-                    <Image source={{uri: "https://www.pikpng.com/pngl/m/80-805068_my-profile-icon-blank-profile-picture-circle-clipart.png"}} alt={item.name} style={[styles.image]} resizeMode="cover" />
-                    <View>
-                        <Text style={[styles.name, {color: colors.text}]}>{item.name}</Text>
-                        <Text style={[{color: colors.text}]}>+{item.phone_country_code} <Text>{item.phone}</Text></Text>
+                <View style={[styles.contentContainer]}>
+                    <View style={styles.typeContainer}>
+                        <Text style={styles.type}>
+                            {item.type}
+                        </Text>
+                    </View>
+                    <View style={styles.detail}>
+                        <Text style={[styles.label, { color: colors.textDark }]}>
+                            Order Id:
+                        </Text>
+                        <Text style={styles.value}>
+                            {item.orderId}
+                        </Text>
+                    </View>
+                    <View style={styles.detail}>
+                        <Text style={[styles.label, { color: colors.textDark }]}>
+                            Created:
+                        </Text>
+                        <Text style={styles.value}>
+                            {item.createdAt}
+                        </Text>
+                    </View>
+                    <View style={styles.detail}>
+                        <Text style={[styles.label, { color: colors.textDark }]}>
+                            Status:
+                        </Text>
+                        <Text style={[styles.statusvalue, { backgroundColor: item.status === 'pending' ? colors.accent : colors.accent }]}>
+                            {item.status}
+                        </Text>
+                    </View>
+                    <View style={styles.detail}>
+                        <Text style={[styles.label, { color: colors.textDark }]}>
+                            Order For:
+                        </Text>
+                        <Text style={styles.value}>
+                            {item.orderFor.name}
+                        </Text>
+                    </View>
+                    <View style={styles.detail}>
+                        <Text style={[styles.label, { color: colors.textDark }]}>
+                            Order Keys:
+                        </Text>
+                        <Text style={styles.value}>
+                            {item.orderId}
+                        </Text>
                     </View>
                 </View>
-            </Card>
+                <View style={[styles.buttonContainer]}>
+                    <Button
+                        title={"View"}
+                        onPress={() => console.log("item")}
+                        // onPress={() => openModal("delete", item.is_blocked ? "unlock" : "lock", item)}
+                        variant={item.is_blocked ? "outline_orange" : "orange"}
+                        style={styles.buttonOrange}
+                        icon={"lock"}
+                        left={true}
+                        smaller={true}
+                    />
+                    <Button
+                        title="Edit"
+                        onPress={() => console.log("item")}
+                        // onPress={() => openDetailPage(item)}
+                        variant="outline_darker"
+                        style={styles.button}
+                        smaller={true}
+                    />
+                    <Button
+                        title="Delete"
+                        onPress={() => openModal("delete", "delete", item)}
+                        variant="darker"
+                        style={styles.button}
+                        smaller={true}
+                    />
+                </View>
+            </Card >
         )
     }
-    
+
     return (
         <View>
             {status == "LOADING" &&
                 (
                     <View style={[styles.loaderContainer]}>
-                        <ActivityIndicator size="large" color={colors.primary} /> 
+                        <ActivityIndicator size="large" color={colors.primary} />
                     </View>
                 )
             }
             {
                 (status == "ERROR" || status == "NO_DATA") && (
                     <View style={[styles.loaderContainer]}>
-                        {/* <Text style={[styles.noData, {color: colors.text}]}>No Data Found</Text> */}
-                        <NoDataFound/>
+                        <NoDataFound />
                     </View>
                 )
             }
@@ -110,17 +275,57 @@ const ListOrder = ({route, navigation}: any) => {
                             renderItem={renderItems}
                             keyExtractor={(item) => item._id}
                             onEndReachedThreshold={0.8}
-                            onEndReached={handleLoadMore}
+                            onEndReached={() => handleLoadMore()}
                             ListFooterComponent={renderFooter}
                         />
                     </View>
                 ))
             }
+            <ModalME52
+                type={modalData.type as any}
+                onClose={onClose}
+                onSuccess={(toCall) => onConfirm(toCall)}
+                message={modalData.message}
+                name={modalData.name}
+                visible={modalData.visible}
+                data={modalData.data}
+            />
         </View>
     )
 }
 
 const styles = StyleSheet.create({
+    card: {
+        padding: 0,
+        shadowOffset: { width: 0, height: 0 },
+        shadowOpacity: 0,
+        shadowRadius: 5,
+        elevation: 5,
+    },
+    contentContainer: {
+        padding: 20,
+    },
+    typeContainer: {
+        width: '100%',
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'flex-end',
+    },
+    type: {
+        backgroundColor: '#d3d3d3',
+        borderRadius: 20,
+        paddingTop: 2,
+        paddingBottom: 2,
+        paddingRight: 10,
+        paddingLeft: 10
+    },
+    buttonContainer: {
+        padding: 20,
+        borderRadius: 20,
+        flexDirection: 'row',
+        justifyContent: 'space-around',
+        backgroundColor: '#eee'
+    },
     loader: {
         alignItems: 'center',
         height: SCREEN_HEIGHT
@@ -136,29 +341,72 @@ const styles = StyleSheet.create({
         fontSize: 18,
         fontWeight: 600
     },
-    card: {
-        marginTop: 5,
-        marginBottom: 5,
-        marginLeft: 5,
-        marginRight: 5,
-        shadowOffset: {width: 0, height: 0},
-        shadowOpacity: 0,
-        shadowRadius: 0,
-        elevation: 0, 
+    label: {
+        fontWeight: 500,
     },
     name: {
-        fontSize: 18,
         fontWeight: 500,
-        paddingBottom: 5
+        paddingBottom: 5,
     },
-    cardContainer: {
+    detail: {
         flexDirection: 'row',
+        alignItems: 'center',
+        padding: 5
+    },
+    value: {
+        marginLeft: 5
+    },
+    statusvalue: {
+        marginLeft: 5,
+        borderRadius: 20,
+        paddingRight: 10,
+        paddingLeft: 10
     },
     image: {
-        width: 50,
-        height: 50,
+        width: 55,
+        height: 55,
         borderRadius: 5,
         marginRight: '5%'
+    },
+    shareIcon: {
+        position: 'absolute',
+        right: '-30%',
+        top: '-10%'
+    },
+    button: {
+        width: '30%',
+        height: 38,
+        paddingTop: 5,
+        paddingBottom: 5,
+        paddingLeft: 5,
+        paddingRight: 0,
+        justifyContent: 'center',
+    },
+    buttonOrange: {
+        width: 110,
+        height: 38,
+        paddingTop: 5,
+        paddingBottom: 5,
+        paddingLeft: 5,
+        paddingRight: 0,
+        justifyContent: 'center',
+    },
+    filterContent: {
+        width: "47%",
+        height: 55,
+        backgroundColor: "#fff",
+        flexDirection: 'row',
+        paddingLeft: 20,
+        justifyContent: "space-between"
+    },
+    margin6: {
+        marginRight: 6
+    },
+    filterRow: {
+        flexDirection: 'row',
+        gap: 14,
+        marginBottom: 20,
+        alignItems: 'center'
     }
 })
 

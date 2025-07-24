@@ -104,7 +104,7 @@ const ListNotification = ({ route, navigation }: ListNotificationProps) => {
           users.token,
           applyf,
         );
-        console.log('Response of fetch notification ', response);
+        console.log('Response of fetch notification ', response?.data?.length);
         if (response && response.success) {
           if (response.data.length === 0) {
             setListNotification(prev => ({ ...prev, data: [] }));
@@ -141,9 +141,9 @@ const ListNotification = ({ route, navigation }: ListNotificationProps) => {
 
   useEffect(() => {
     let timer = setTimeout(() => fetchNotifications(true), 500);
-    
+
     return () => {
-        clearTimeout(timer)
+      clearTimeout(timer)
     }
   }, [listNotification.search, filters]);
 
@@ -206,7 +206,7 @@ const ListNotification = ({ route, navigation }: ListNotificationProps) => {
     }
   };
 
-  const openDetailPage = (item: any) => {};
+  const openDetailPage = (item: any) => { };
 
   const onSearchInput = (input: string) => {
     console.log('On search input is here ', input);
@@ -242,17 +242,17 @@ const ListNotification = ({ route, navigation }: ListNotificationProps) => {
   };
 
   const onChangeFilter = (key: string) => {
-    const prevState = {...filters}
-    for(let prevS in prevState){
-        if(prevS === key){
-            prevState[prevS as keyof typeof prevState] = true
-        }else{
-            prevState[prevS as keyof typeof prevState] = false
-        }
+    const prevState = { ...filters }
+    for (let prevS in prevState) {
+      if (prevS === key) {
+        prevState[prevS as keyof typeof prevState] = true
+      } else {
+        prevState[prevS as keyof typeof prevState] = false
+      }
     }
-    setFilters({...prevState})
+    setFilters({ ...prevState })
   }
-  
+
   const renderItems = ({ item, index }: any) => {
     let datetime = item.datetime;
     if (datetime) {
@@ -260,83 +260,81 @@ const ListNotification = ({ route, navigation }: ListNotificationProps) => {
     }
 
     return (
-      <View>
+      <View
+        style={[
+          boxShadow,
+          {
+            backgroundColor: '#fff',
+            marginBottom: 20,
+            paddingHorizontal: 15,
+          },
+        ]}
+      >
         <View
-          style={[
-            boxShadow,
-            {
-              backgroundColor: '#fff',
-              marginBottom: 20,
-              paddingHorizontal: 15,
-            },
-          ]}
+          style={[{ flexDirection: 'row', justifyContent: 'space-between' }]}
         >
-          <View
-            style={[{ flexDirection: 'row', justifyContent: 'space-between' }]}
-          >
-            <Text
-              style={[
-                { color: colors.textDarker, fontSize: 14, fontWeight: 600 },
-              ]}
-            >
-              {item.title}
-            </Text>
-            {/* Chip of image or video */}
-            <View
-              style={[
-                {
-                  backgroundColor:
-                    (item.image && item.image.length != 0) ||
-                    (item.video && item.video !== 'false')
-                      ? '#F3931454'
-                      : 'transparent',
-                  paddingVertical: 5,
-                  paddingHorizontal: 15,
-                  borderRadius: 16,
-                },
-              ]}
-            >
-              <Text style={[{ color: colors.orange, fontSize: 9 }]}>
-                {item.image && item.image.length != 0
-                  ? 'Image'
-                  : item.video && item.video !== 'false'
-                  ? 'Video'
-                  : ''}
-              </Text>
-            </View>
-          </View>
           <Text
-            style={[{ color: colors.textDarker }]}
-            numberOfLines={1}
-            ellipsizeMode="tail"
+            style={[
+              { color: colors.textDarker, fontSize: 14, fontWeight: 600 },
+            ]}
           >
-            {item.description}
+            {item.title}
           </Text>
+          {/* Chip of image or video */}
           <View
             style={[
               {
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
+                backgroundColor:
+                  (item.image && item.image.length != 0) ||
+                    (item.video && item.video !== 'false')
+                    ? '#F3931454'
+                    : 'transparent',
+                paddingVertical: 5,
+                paddingHorizontal: 15,
+                borderRadius: 16,
               },
             ]}
           >
-            <Text style={[{ color: colors.textDarker, marginRight: 5 }]}>
-              {datetime}
+            <Text style={[{ color: colors.orange, fontSize: 9 }]}>
+              {item.image && item.image.length != 0
+                ? 'Image'
+                : item.video && item.video !== 'false'
+                  ? 'Video'
+                  : ''}
             </Text>
-            <View style={[{ width: '50%', flexDirection: 'row', gap: 5 }]}>
-              <Button
-                title="Edit"
-                variant="outline_darker"
-                onPress={() => openDetailPage(item)}
-                style={{ paddingVertical: 0 }}
-              />
-              <Button
-                title="Delete"
-                variant="darker"
-                onPress={() => openModal('delete', 'delete', item)}
-              />
-            </View>
+          </View>
+        </View>
+        <Text
+          style={[{ color: colors.textDarker }]}
+          numberOfLines={1}
+          ellipsizeMode="tail"
+        >
+          {item.description}
+        </Text>
+        <View
+          style={[
+            {
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            },
+          ]}
+        >
+          <Text style={[{ color: colors.textDarker, marginRight: 5 }]}>
+            {datetime}
+          </Text>
+          <View style={[{ width: '50%', flexDirection: 'row', gap: 5 }]}>
+            <Button
+              title="Edit"
+              variant="outline_darker"
+              onPress={() => openDetailPage(item)}
+              style={{ paddingVertical: 0 }}
+            />
+            <Button
+              title="Delete"
+              variant="darker"
+              onPress={() => openModal('delete', 'delete', item)}
+            />
           </View>
         </View>
       </View>
@@ -351,23 +349,23 @@ const ListNotification = ({ route, navigation }: ListNotificationProps) => {
             alignItems: 'center',
           }}
         >
-            <View style={{flexDirection: 'row', marginBottom: 15, justifyContent: 'space-between', width: "100%"}}>
-                <View style={[boxShadow, {backgroundColor: "#fff", width: 55, borderColor: filters.all ? colors.orange : '', borderWidth: filters.all ? 1 : 0}]}>
-                    <TouchableOpacity onPress={() => onChangeFilter("all")} disabled={filters.all}>
-                        <Text style={[styles.filterTextStyle, {color: filters.all ? colors.orange : colors.textDarker}]}>All</Text>
-                    </TouchableOpacity>
-                </View>
-                <View style={[boxShadow, {backgroundColor: "#fff", width: 120, borderColor: filters.images ? colors.orange : '', borderWidth: filters.images ? 1 : 0}]}>
-                    <TouchableOpacity onPress={() => onChangeFilter("images")} disabled={filters.images}>
-                        <Text style={[{color: filters.images ? colors.orange : colors.textDarker}, styles.filterTextStyle]}>Images</Text>
-                    </TouchableOpacity>
-                </View>
-                <View style={[boxShadow, {backgroundColor: "#fff", width: 120, borderColor: filters.videos ? colors.orange : '', borderWidth: filters.videos ? 1 : 0}]}>
-                    <TouchableOpacity onPress={() => onChangeFilter("videos")} disabled={filters.videos}>
-                        <Text style={[{color: filters.videos ? colors.orange : colors.textDarker}, styles.filterTextStyle]}>Videos</Text>
-                    </TouchableOpacity>
-                </View>
+          <View style={{ flexDirection: 'row', marginBottom: 15, justifyContent: 'space-between', width: "100%" }}>
+            <View style={[boxShadow, { backgroundColor: "#fff", width: 55, borderColor: filters.all ? colors.orange : '', borderWidth: filters.all ? 1 : 0 }]}>
+              <TouchableOpacity onPress={() => onChangeFilter("all")} disabled={filters.all}>
+                <Text style={[styles.filterTextStyle, { color: filters.all ? colors.orange : colors.textDarker }]}>All</Text>
+              </TouchableOpacity>
             </View>
+            <View style={[boxShadow, { backgroundColor: "#fff", width: 120, borderColor: filters.images ? colors.orange : '', borderWidth: filters.images ? 1 : 0 }]}>
+              <TouchableOpacity onPress={() => onChangeFilter("images")} disabled={filters.images}>
+                <Text style={[{ color: filters.images ? colors.orange : colors.textDarker }, styles.filterTextStyle]}>Images</Text>
+              </TouchableOpacity>
+            </View>
+            <View style={[boxShadow, { backgroundColor: "#fff", width: 120, borderColor: filters.videos ? colors.orange : '', borderWidth: filters.videos ? 1 : 0 }]}>
+              <TouchableOpacity onPress={() => onChangeFilter("videos")} disabled={filters.videos}>
+                <Text style={[{ color: filters.videos ? colors.orange : colors.textDarker }, styles.filterTextStyle]}>Videos</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
           <SearchInput
             placeholder={'Search Users'}
             leftIcon={true}
@@ -400,9 +398,9 @@ const ListNotification = ({ route, navigation }: ListNotificationProps) => {
             renderItem={renderItems}
             keyExtractor={item => item._id}
             style={{ height: '90%', marginTop: 20 }}
-            // onEndReachedThreshold={0.6}
-            // onEndReached={handleLoadMore}
-            // ListFooterComponent={renderFooter}
+          // onEndReachedThreshold={0.6}
+          // onEndReached={handleLoadMore}
+          // ListFooterComponent={renderFooter}
           />
         )}
       </View>
