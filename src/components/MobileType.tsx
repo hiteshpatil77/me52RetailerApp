@@ -15,25 +15,25 @@ export const MobilType = ({ onAndroid, oniOS }: FaqSupportCardProps) => {
     <View style={styles.wrapper}>
       <Card style={styles.card}>
         {/* <View style={styles.iconRow}> */}
-          {/* <Icon name="headset" size={36} color={colors.primary} style={styles.icon} /> */}
-          <TouchableOpacity onPress={onAndroid} style={styles.actionBtn} activeOpacity={0.7}>
-            <Image source={require("../assets/android_icon.png")} style={{width: 32, height: 32}}/>
-            <Text variant="body" style={[styles.actionText, { color: colors.darker }]}>Android</Text>
-          </TouchableOpacity>
+        {/* <Icon name="headset" size={36} color={colors.primary} style={styles.icon} /> */}
+        <TouchableOpacity onPress={onAndroid} style={styles.actionBtn} activeOpacity={0.7}>
+          <Image source={require("../assets/android_icon.png")} style={{ width: 32, height: 32 }} />
+          <Text variant="body" style={[styles.actionText, { color: colors.darker }]}>Android</Text>
+        </TouchableOpacity>
         {/* </View> */}
       </Card>
       <Card style={styles.card}>
         {/* <View style={styles.actionsRow}> */}
         <View style={styles.ribbon}>
-            <Text style={styles.ribbonText}>{"COMING \n Soon"}</Text>
+          <Text style={styles.ribbonText}>{"COMING \n Soon"}</Text>
         </View>
-          {/* <View style={styles.verticalDivider} /> */}
-          <Image source={require("../assets/ios_icon.png")} style={{tintColor: "#000", width: 32, height: 32}}/>
-          <TouchableOpacity onPress={oniOS} style={styles.actionBtn} activeOpacity={0.7}>
-            <Text variant="body" style={[styles.actionText, { color: colors.darker }]}>iPhone</Text>
-          </TouchableOpacity>
-          {/* <LockIcon/> */}
-          <Image source={require("../assets/lock_iphone.png")} style={{position: "absolute", right: "5%", top: "10%" ,width: 28, height: 28}} />
+        {/* <View style={styles.verticalDivider} /> */}
+        <Image source={require("../assets/ios_icon.png")} style={{ tintColor: "#000", width: 32, height: 32 }} />
+        <TouchableOpacity onPress={oniOS} style={styles.actionBtn} activeOpacity={0.7}>
+          <Text variant="body" style={[styles.actionText, { color: colors.darker }]}>iPhone</Text>
+        </TouchableOpacity>
+        {/* <LockIcon/> */}
+        <Image source={require("../assets/lock_iphone.png")} style={{ position: "absolute", right: "5%", top: "10%", width: 28, height: 28 }} />
         {/* </View> */}
       </Card>
     </View>
@@ -42,20 +42,16 @@ export const MobilType = ({ onAndroid, oniOS }: FaqSupportCardProps) => {
 
 const styles = StyleSheet.create({
   wrapper: {
+    flex: 1,
     alignItems: 'center',
-    marginTop: 8,
-    marginBottom: 12,
     flexDirection: 'row',
-    width: "100%",
-    marginLeft: -10
-    // paddingHorizontal: 16,
+    justifyContent: 'space-between',
   },
   card: {
     width: '45%',
-    height: 120,
-    // maxWidth: 420,
-    padding: 30,
-    marginRight: 20,
+    margin: 0,
+    marginTop: 20,
+    padding: 20,
     borderRadius: 20,
     borderWidth: 2,
     borderColor: "#000",
@@ -64,7 +60,6 @@ const styles = StyleSheet.create({
     elevation: 4,
     shadowColor: '#000',
     alignItems: 'center',
-    position: 'relative',
     overflow: 'hidden'
   },
   iconRow: {
@@ -101,8 +96,8 @@ const styles = StyleSheet.create({
   },
   ribbon: {
     position: 'absolute',
-    top: '8%',
-    left: '-35%',
+    top: '5%',
+    left: '-25%',
     width: 100,
     backgroundColor: '#F79633',
     paddingVertical: 5,
@@ -111,7 +106,7 @@ const styles = StyleSheet.create({
     zIndex: 10,
     elevation: 10,
   },
-  
+
   ribbonText: {
     color: 'white',
     fontSize: 10,

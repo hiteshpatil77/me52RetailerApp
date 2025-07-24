@@ -1,9 +1,9 @@
 import React from 'react';
-import {View, StyleSheet, TouchableOpacity, TextStyle, Image} from 'react-native';
-import {Card} from './Card';
-import {Text} from './Text';
-import {Button} from './Button';
-import {useTheme} from '../theme/ThemeProvider';
+import { View, StyleSheet, TouchableOpacity, TextStyle, Image } from 'react-native';
+import { Card } from './Card';
+import { Text } from './Text';
+import { Button } from './Button';
+import { useTheme } from '../theme/ThemeProvider';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Dot from './Dot';
 import CircularChart from './CricularChart';
@@ -27,19 +27,23 @@ export const UserInfoCard = ({
   onUserList,
   onAddUser,
 }: UserInfoCardProps) => {
-  const {colors, theme} = useTheme();
-  
-  const UserIcon = React.memo(() => (<UserDashboard/>))
-  
+  const { colors, theme } = useTheme();
+
+  const UserIcon = React.memo(() => (<UserDashboard />))
+
   return (
     <View style={styles.wrapper}>
-      {userName && <Text variant="heading" style={styles.welcome}>Welcome Back, <Text style={{color: colors.primary}}>{userName}</Text></Text>}
+      {userName && <Text variant="heading" style={styles.welcome}>Welcome Back, <Text style={{ color: colors.primary }}>{userName}</Text></Text>}
       <Card style={styles.card}>
         {/* Top Row */}
         <View style={[styles.container]}>
           <View style={styles.topRow}>
             <View style={styles.usersLabelRow}>
-              <Image source={require("../assets/user_icon_card.png")} style={{marginRight: scaleSM(6)}} width={scaleSM(40)} height={verticalScaleSM(40)} />
+              <Image
+                source={require("../assets/user_icon_card.png")}
+                style={{ marginRight: scaleSM(6) }}
+                width={scaleSM(40)}
+                height={verticalScaleSM(40)} />
               <Text variant="body" style={styles.usersLabel}>Users</Text>
             </View>
             {/* <Text variant="body" style={[styles.totalLabel, {color: colors.primary}]}>TOTAL: <Text style={[{fontWeight: 'bold'} as TextStyle]}>₹{totalAmount.toLocaleString()}</Text></Text> */}
@@ -48,49 +52,49 @@ export const UserInfoCard = ({
           <View style={styles.statsRow}>
             {/* First row */}
             <View>
-              <View style={[styles.dotContainer, {justifyContent: 'space-between', width: 100, marginBottom: 10}]}>
+              <View style={[styles.dotContainer, { justifyContent: 'space-between', width: 100, marginBottom: 10 }]}>
                 {/* Active */}
                 <View>
                   <View style={[styles.dotContainer]}>
-                    <Dot color={colors.mediumOrange}/>
-                    <Text variant='caption' style={{marginLeft: 10}}>{stats.active}</Text>
+                    <Dot color={colors.mediumOrange} />
+                    <Text variant='caption' style={{ marginLeft: 10 }}>{stats.active}</Text>
                   </View>
                   <Text style={[styles.fontSize10]}>Active</Text>
                 </View>
                 {/* Inactive */}
                 <View>
                   <View style={[styles.dotContainer]}>
-                    <Dot color={colors.darkerOrange}/>
-                    <Text variant='caption' style={{marginLeft: 10}}>{stats.inactive}</Text>
+                    <Dot color={colors.darkerOrange} />
+                    <Text variant='caption' style={{ marginLeft: 10 }}>{stats.inactive}</Text>
                   </View>
                   <Text style={[styles.fontSize10]}>Inactive</Text>
                 </View>
               </View>
-              <View style={[styles.dotContainer, {justifyContent: 'space-between', width: 100}]}>
+              <View style={[styles.dotContainer, { justifyContent: 'space-between', width: 100 }]}>
                 {/* Active */}
                 <View>
                   <View style={[styles.dotContainer]}>
-                    <Dot color={colors.mediumOrange}/>
-                    <Text variant='caption' style={{marginLeft: 10}}>{stats.blocked}</Text>
+                    <Dot color={colors.mediumOrange} />
+                    <Text variant='caption' style={{ marginLeft: 10 }}>{stats.blocked}</Text>
                   </View>
                   <Text style={[styles.fontSize10]}>Block</Text>
                 </View>
                 {/* Inactive */}
                 <View>
                   <View style={[styles.dotContainer]}>
-                    <Dot color={colors.mediumOrange}/>
-                    <Text variant='caption' style={{marginLeft: 10}}>{stats.uninstall ?? 100}</Text>
+                    <Dot color={colors.mediumOrange} />
+                    <Text variant='caption' style={{ marginLeft: 10 }}>{stats.uninstall ?? 100}</Text>
                   </View>
                   <Text style={[styles.fontSize10]}>Uninstall</Text>
                 </View>
               </View>
             </View>
             <CircularChart data={[
-                { value: 3760, color: '#EA7600' },  // 47%
-                { value: 3200, color: '#FF8F1C' },  // 40%
-                { value: 1840, color: '#FFA850' },  // 23%
-                { value: 1600, color: '#FFC284' },  // 20%
-              ]}/>
+              { value: 3760, color: '#EA7600' },  // 47%
+              { value: 3200, color: '#FF8F1C' },  // 40%
+              { value: 1840, color: '#FFA850' },  // 23%
+              { value: 1600, color: '#FFC284' },  // 20%
+            ]} />
             {/* Second row */}
             {/* <View style={[styles.statBlock, {backgroundColor: theme === 'dark' ? '#232323' : '#FFF8E1', borderColor: colors.primary}]}> 
               <Icon name="account-check" size={20} color={colors.primary} />
@@ -112,8 +116,8 @@ export const UserInfoCard = ({
           {/* <View style={[styles.separator, {backgroundColor: colors.border}]} /> */}
           {/* Bottom Row */}
           <View style={styles.bottomRow}>
-            <Button variant='darker' onPress={onAddUser} title='Add User' style={{width: 100, marginRight: 12}} smaller={true} />
-            <Button variant='outline_darker' onPress={onUserList} title='User List' style={{width: 100, marginRight: 12}} smaller={true} />
+            <Button variant='darker' onPress={onAddUser} title='Add User' style={{ width: 100, marginRight: 12 }} smaller={true} />
+            <Button variant='outline_darker' onPress={onUserList} title='User List' style={{ width: 100, marginRight: 12 }} smaller={true} />
             {/* <View style={styles.verticalDivider} /> */}
             {/* <TouchableOpacity onPress={onAddUser} style={styles.bottomBtn}>
               <Text variant="body" style={[styles.link, styles.bottomAction, {color: colors.primary}]}>Add User</Text>
@@ -229,10 +233,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: 16,
     textAlign: 'center',
-    alignSelf:'center',
+    alignSelf: 'center',
     minWidth: 70,
-    
-   
+
+
   },
   verticalDivider: {
     width: 1,

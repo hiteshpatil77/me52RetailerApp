@@ -13,22 +13,22 @@ interface SearchInputProps {
     value: string
 }
 
-const SearchInput = ({style, leftIcon, placeholder, widthP, onSearchInput, value}: SearchInputProps) => {
-    
-    const {theme, colors} = useTheme()
+const SearchInput = ({ style, leftIcon, placeholder, widthP, onSearchInput, value }: SearchInputProps) => {
+
+    const { theme, colors } = useTheme()
     const error = ""
-    if(widthP != undefined){
-        
+    if (widthP != undefined) {
+
     }
     const inputStyle = {
         ...width
     }
-    
+
     return (
-        <View style={[styles.searchContainer, width, style, {width: widthP}]}>
-            {leftIcon && <Image source={require("../assets/Search.png")} style={[styles.searchLeftIcon]}  />}
+        <View style={[styles.searchContainer, width, style, { width: widthP }]}>
+            {leftIcon && <Image source={require("../assets/Search.png")} style={[styles.searchLeftIcon]} />}
             <Input value={value} onChangeText={(e) => onSearchInput(e)} placeholder={placeholder} style={inputStyle} searchPadding={leftIcon} />
-            {!leftIcon && <Image source={require("../assets/Search.png")} style={[styles.searchIcon]}  />}
+            {!leftIcon && <Image source={require("../assets/Search.png")} style={[styles.searchIcon]} />}
         </View>
     )
 }
@@ -36,7 +36,6 @@ const SearchInput = ({style, leftIcon, placeholder, widthP, onSearchInput, value
 const styles = StyleSheet.create({
     searchContainer: {
         flexDirection: 'row',
-        marginHorizontal: scaleSM(10)
     },
     searchIcon: {
         position: 'absolute',
