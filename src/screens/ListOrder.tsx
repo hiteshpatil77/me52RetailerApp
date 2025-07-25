@@ -23,7 +23,7 @@ const ListOrder = ({ route, navigation }: any) => {
         data: [] as Array<any>,
         pageno: 1,
         pagesize: 10,
-        sort: 'name',
+        sort: 'createdAt',
         sortDirection: -1,
         search: ""
     })
@@ -290,7 +290,7 @@ const ListOrder = ({ route, navigation }: any) => {
             }
             {
                 (status === "SUCCESS" && (
-                    <View>
+                    <View style={styles.page}>
                         <SearchInput
                             placeholder={'Search Orders'}
                             leftIcon={true}
@@ -322,7 +322,13 @@ const ListOrder = ({ route, navigation }: any) => {
 }
 
 const styles = StyleSheet.create({
+    page: {
+        margin: 10
+    },
     card: {
+        margin: 0,
+        marginTop: 10,
+        marginBottom: 10,
         padding: 0,
         shadowOffset: { width: 0, height: 0 },
         shadowOpacity: 0,

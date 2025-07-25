@@ -145,7 +145,7 @@ export const AdminDashboardScreen = () => {
         <KeyInfoCard
           totalAmount={50000}
           stats={{ unused: 120, used: 80, expiral: 10 }}
-          onManageKey={() => onScreenNavigation(SCREENS.Order, SCREENS.AddOrder)}
+          onManageKey={() => onScreenNavigation(SCREENS.Order, SCREENS.AddEditOrder)}
           onOrderKey={() => onScreenNavigation(SCREENS.Order, SCREENS.ListOrder)}
         />
         {/* Notification Info Section */}
@@ -153,7 +153,7 @@ export const AdminDashboardScreen = () => {
           totalAmount={25000}
           stats={{ marketing: 5, emi: 3 }}
           onManageNotification={() => onScreenNavigation(SCREENS.Notification, SCREENS.ListNotification)}
-          onAddNotification={() => onScreenNavigation(SCREENS.Notification, SCREENS.AddNotification)}
+          onAddNotification={() => onScreenNavigation(SCREENS.Notification, SCREENS.AddEditNotification)}
         />
         {/* FAQ & Support Card */}
         <FaqSupportCard

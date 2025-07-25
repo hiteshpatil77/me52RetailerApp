@@ -29,7 +29,8 @@ interface OrderForm {
 const AddEditOrder = ({ navigation }: any) => {
 
     const route = useRoute<RouteProp<OrderStackParamList, 'AddOrder'>>();
-    const { orderId, viewOnly } = route.params;
+    const orderId = route.params?.orderId;
+    const viewOnly = route.params?.viewOnly;
 
     // const [orders, setOrders] = useState<Record<string, any>>({
     //     goldenKey: '',

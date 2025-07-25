@@ -16,6 +16,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+
 import { useAuth } from '../context/AuthContext';
 import { boxShadow, root } from '../styles/styles';
 import Loader from '../components/Loader';
@@ -36,8 +37,10 @@ import LockfilterWhite from '../assets/lock_filter_white.svg';
 import Unlockfilter from '../assets/unlock_filter.svg';
 import UnlockfilterWhite from '../assets/unlock_filter_white.svg';
 import Filter from '../assets/filter.svg';
+
 import { useTheme } from '../theme/ThemeProvider';
 import { dateToString, scaleSM } from '../utility/helpers';
+import { SCREENS, NotificationStackParamList } from '../navigation/AppNavigator';
 
 interface ListNotificationProps {
   route: any;
@@ -51,7 +54,7 @@ const ListNotification = ({ route, navigation }: ListNotificationProps) => {
     data: [] as Array<any>,
     pageno: 1,
     pagesize: 10,
-    sort: 'name',
+    sort: 'createdAt',
     sortDirection: -1,
     search: '',
     staus: "pending"
@@ -74,8 +77,8 @@ const ListNotification = ({ route, navigation }: ListNotificationProps) => {
 
   const [filters, setFilters] = useState({
     all: true,
-    images: false,
-    videos: false
+    filter_image_notification: false,
+    filter_video_notification: false
   });
   const [errors, setErrors] = useState({});
   const [applyFilters, setApplyFilters] = useState({
@@ -92,6 +95,11 @@ const ListNotification = ({ route, navigation }: ListNotificationProps) => {
       try {
         setStatus('LOADING');
 
+        console.log(" ");
+        console.log(" ");
+        console.log(" ");
+        console.log("filters");
+        console.log(filters);
         const response = await getNotifications(
           {
             pageno: listNotification.pageno,
@@ -99,7 +107,9 @@ const ListNotification = ({ route, navigation }: ListNotificationProps) => {
             sort: listNotification.sort,
             sortDirection: listNotification.sortDirection,
             search: listNotification.search,
-            status: listNotification.staus
+            status: listNotification.staus,
+            ...(filters.filter_image_notification ? { filter_image_notification: filters.filter_image_notification } : {}),
+            ...(filters.filter_video_notification ? { filter_video_notification: filters.filter_video_notification } : {}),
           },
           users.token,
           applyf,
@@ -206,7 +216,11 @@ const ListNotification = ({ route, navigation }: ListNotificationProps) => {
     }
   };
 
-  const openDetailPage = (item: any) => { };
+  const openDetailPage = (item: any) => {
+    navigation.navigate(SCREENS.AddEditNotification as keyof NotificationStackParamList, {
+      notificationId: item._id
+    });
+  };
 
   const onSearchInput = (input: string) => {
     console.log('On search input is here ', input);
@@ -242,6 +256,8 @@ const ListNotification = ({ route, navigation }: ListNotificationProps) => {
   };
 
   const onChangeFilter = (key: string) => {
+    console.log("onChangeFilter");
+    console.log(filters);
     const prevState = { ...filters }
     for (let prevS in prevState) {
       if (prevS === key) {
@@ -350,21 +366,21 @@ const ListNotification = ({ route, navigation }: ListNotificationProps) => {
           }}
         >
           <View style={{ flexDirection: 'row', marginBottom: 15, justifyContent: 'space-between', width: "100%" }}>
-            <View style={[boxShadow, { backgroundColor: "#fff", width: 55, borderColor: filters.all ? colors.orange : '', borderWidth: filters.all ? 1 : 0 }]}>
-              <TouchableOpacity onPress={() => onChangeFilter("all")} disabled={filters.all}>
+            <TouchableOpacity onPress={() => onChangeFilter("all")} disabled={filters.all}>
+              <View style={[boxShadow, { backgroundColor: "#fff", width: 55, borderColor: filters.all ? colors.orange : '', borderWidth: filters.all ? 1 : 0 }]}>
                 <Text style={[styles.filterTextStyle, { color: filters.all ? colors.orange : colors.textDarker }]}>All</Text>
-              </TouchableOpacity>
-            </View>
-            <View style={[boxShadow, { backgroundColor: "#fff", width: 120, borderColor: filters.images ? colors.orange : '', borderWidth: filters.images ? 1 : 0 }]}>
-              <TouchableOpacity onPress={() => onChangeFilter("images")} disabled={filters.images}>
-                <Text style={[{ color: filters.images ? colors.orange : colors.textDarker }, styles.filterTextStyle]}>Images</Text>
-              </TouchableOpacity>
-            </View>
-            <View style={[boxShadow, { backgroundColor: "#fff", width: 120, borderColor: filters.videos ? colors.orange : '', borderWidth: filters.videos ? 1 : 0 }]}>
-              <TouchableOpacity onPress={() => onChangeFilter("videos")} disabled={filters.videos}>
-                <Text style={[{ color: filters.videos ? colors.orange : colors.textDarker }, styles.filterTextStyle]}>Videos</Text>
-              </TouchableOpacity>
-            </View>
+              </View>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => onChangeFilter("filter_image_notification")} disabled={filters.filter_image_notification}>
+              <View style={[boxShadow, { backgroundColor: "#fff", width: 120, borderColor: filters.filter_image_notification ? colors.orange : '', borderWidth: filters.filter_image_notification ? 1 : 0 }]}>
+                <Text style={[{ color: filters.filter_image_notification ? colors.orange : colors.textDarker }, styles.filterTextStyle]}>Images</Text>
+              </View>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => onChangeFilter("filter_video_notification")} disabled={filters.filter_video_notification}>
+              <View style={[boxShadow, { backgroundColor: "#fff", width: 120, borderColor: filters.filter_video_notification ? colors.orange : '', borderWidth: filters.filter_video_notification ? 1 : 0 }]}>
+                <Text style={[{ color: filters.filter_video_notification ? colors.orange : colors.textDarker }, styles.filterTextStyle]}>Videos</Text>
+              </View>
+            </TouchableOpacity>
           </View>
           <SearchInput
             placeholder={'Search Notifications'}

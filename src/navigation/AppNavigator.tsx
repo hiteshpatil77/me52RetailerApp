@@ -13,7 +13,7 @@ import ListCustomer from '../screens/ListCustomerScreen';
 import ListOrder from '../screens/ListOrder';
 import AddEditOrder from '../screens/AddEditOrder';
 import Test from '../screens/Test';
-import AddNotification from '../screens/AddNotifications';
+import AddEditNotification from '../screens/AddEditNotification';
 import { Image, TouchableOpacity, View } from 'react-native';
 import ListNotification from '../screens/ListNotifications';
 import Profile from "../assets/inscreen_profile.svg"
@@ -37,7 +37,7 @@ export const SCREENS = {
   ListCustomer: 'Users',
   AddEditOrder: 'AddOrder',
   ListOrder: 'Orders',
-  AddNotification: 'AddNotification',
+  AddEditNotification: 'AddNotification',
   ListNotification: 'ListNotification',
   Customer: 'Customer',
   Order: 'Order',
@@ -56,7 +56,7 @@ export type OrderStackParamList = {
 };
 
 export type NotificationStackParamList = {
-  AddNotification: undefined;
+  AddNotification: { notificationId?: string };
   ListNotification: undefined;
 };
 
@@ -102,7 +102,7 @@ const NotificationStack = () => {
   return (
     <NotificationStackNav.Navigator initialRouteName={SCREENS.ListNotification as keyof NotificationStackParamList} screenOptions={{ headerShown: false }}>
       <NotificationStackNav.Screen name={SCREENS.ListNotification as keyof NotificationStackParamList} component={ListNotification} options={{ headerShown: true }} />
-      <NotificationStackNav.Screen name={SCREENS.AddNotification as keyof NotificationStackParamList} component={AddNotification} options={{ headerShown: true }} />
+      <NotificationStackNav.Screen name={SCREENS.AddEditNotification as keyof NotificationStackParamList} component={AddEditNotification} options={{ headerShown: true }} />
     </NotificationStackNav.Navigator>
   )
 }
@@ -112,7 +112,6 @@ const TabNavigator = () => {
   const insets = useSafeAreaInsets()
 
   return (
-    // <SafeAreaView style={{flex: 1}} edges={["bottom", "top"]}>
     <Tab.Navigator screenOptions={{
       tabBarStyle: {
         backgroundColor: "#3C4049",
@@ -237,7 +236,6 @@ const TabNavigator = () => {
         }
       })} />
     </Tab.Navigator>
-    // </SafeAreaView>
   )
 }
 

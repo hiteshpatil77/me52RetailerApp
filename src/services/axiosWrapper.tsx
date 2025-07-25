@@ -22,6 +22,7 @@ const axiosWrapper = (token: string) => {
             return axios.get(`${API_URL}${url}`, { headers: options })
 
         } catch (error) {
+
             throw error
         }
     }

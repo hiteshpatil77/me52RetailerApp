@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   card: {
-    width: '45%',
+    width: '48%',
     margin: 0,
     marginTop: 20,
     padding: 20,
