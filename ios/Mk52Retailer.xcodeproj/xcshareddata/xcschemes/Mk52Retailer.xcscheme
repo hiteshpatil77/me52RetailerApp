@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-               BuildableName = "Mk52Retailer.app"
-               BlueprintName = "Mk52Retailer"
-               ReferencedContainer = "container:Mk52Retailer.xcodeproj">
+               BuildableName = "ME52Retailer.app"
+               BlueprintName = "ME52Retailer"
+               ReferencedContainer = "container:ME52Retailer.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -33,9 +33,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "00E356ED1AD99517003FC87E"
-               BuildableName = "Mk52RetailerTests.xctest"
-               BlueprintName = "Mk52RetailerTests"
-               ReferencedContainer = "container:Mk52Retailer.xcodeproj">
+               BuildableName = "ME52RetailerTests.xctest"
+               BlueprintName = "ME52RetailerTests"
+               ReferencedContainer = "container:ME52Retailer.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -55,9 +55,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "Mk52Retailer.app"
-            BlueprintName = "Mk52Retailer"
-            ReferencedContainer = "container:Mk52Retailer.xcodeproj">
+            BuildableName = "ME52Retailer.app"
+            BlueprintName = "ME52Retailer"
+            ReferencedContainer = "container:ME52Retailer.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -72,9 +72,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "Mk52Retailer.app"
-            BlueprintName = "Mk52Retailer"
-            ReferencedContainer = "container:Mk52Retailer.xcodeproj">
+            BuildableName = "ME52Retailer.app"
+            BlueprintName = "ME52Retailer"
+            ReferencedContainer = "container:ME52Retailer.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

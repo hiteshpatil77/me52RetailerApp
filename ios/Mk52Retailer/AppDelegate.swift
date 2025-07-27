@@ -24,7 +24,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     window = UIWindow(frame: UIScreen.main.bounds)
 
     factory.startReactNative(
-      withModuleName: "Mk52Retailer",
+      withModuleName: "ME52Retailer",
       in: window,
       launchOptions: launchOptions
     )

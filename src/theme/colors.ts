@@ -6,6 +6,19 @@ export const lightColors = {
   text: '#212121', // Dark grey
   card: '#FFFFFF',
   error: '#D32F2F',
+  boarderDarker: '#8F999E',
+  borderLighter: '#E5E5E5',
+  textDarker: '#8F999E',
+  textDark: '#2D313A',
+  textLight: '#2D313A54',
+  darker: '#2D313A',
+  white: '#FFFFFF',
+  orange: '#F39314',
+  mediumOrange: "#FFA850",
+  darkerOrange: "#EA7600",
+  lightOrange: "#FFC284",
+  darkOrange: "#FF8F1C",
+  tabColor: "#3C4049"
 };
 
 export const darkColors = {

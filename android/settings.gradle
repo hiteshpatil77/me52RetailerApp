@@ -1,6 +1,7 @@
 pluginManagement { includeBuild("../node_modules/@react-native/gradle-plugin") }
 plugins { id("com.facebook.react.settings") }
 extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autolinkLibrariesFromCommand() }
-rootProject.name = 'Mk52Retailer'
+rootProject.name = 'ME52 Retailer'
+include ':react-native-vision-camera'
 include ':app'
 includeBuild('../node_modules/@react-native/gradle-plugin')

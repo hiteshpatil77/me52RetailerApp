@@ -1,0 +1,1 @@
+export const API_URL = "https://dev-service.me52company.com/api/v1/"

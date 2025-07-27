@@ -1,4 +1,4 @@
-package com.mk52retailer
+package com.ME52retailer
 
 import android.app.Application
 import com.facebook.react.PackageList

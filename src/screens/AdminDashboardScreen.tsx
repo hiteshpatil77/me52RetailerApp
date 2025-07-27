@@ -1,24 +1,30 @@
-import React, {useState} from 'react';
-import {View, StyleSheet, TouchableOpacity, Animated, Dimensions, Image, ScrollView} from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
-import {useTheme} from '../theme/ThemeProvider';
-import {Text} from '../components/Text';
-import {useNavigation, NavigationProp} from '@react-navigation/native';
+import React, { useState } from 'react';
+import { View, StyleSheet, TouchableOpacity, Animated, Dimensions, Image, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTheme } from '../theme/ThemeProvider';
+import { Text } from '../components/Text';
+import { useNavigation, NavigationProp, CommonActions } from '@react-navigation/native';
 
-import {ProfileIcon} from '../components/ProfileIcon';
-import {ImageSlider} from '../components/ImageSlider';
-import {UserInfoCard} from '../components/UserInfoCard';
-import {KeyInfoCard} from '../components/KeyInfoCard';
-import {NotificationInfoCard} from '../components/NotificationInfoCard';
-import {FaqSupportCard} from '../components/FaqSupportCard';
-import { SCREENS } from '../navigation/AppNavigator';
+import { ProfileIcon } from '../components/ProfileIcon';
+import { ImageSlider } from '../components/ImageSlider';
+import { UserInfoCard } from '../components/UserInfoCard';
+import { KeyInfoCard } from '../components/KeyInfoCard';
+import { NotificationInfoCard } from '../components/NotificationInfoCard';
+import { FaqSupportCard } from '../components/FaqSupportCard';
+import { CustomerStackParamList, SCREENS } from '../navigation/AppNavigator';
+import { useAuth } from '../context/AuthContext';
+import { SCREEN_WIDTH } from '../constant';
+import Footer from '../components/Footer';
+import SearchInput from '../components/SearchInput';
+import { MobilType } from '../components/MobileType';
+import { NavigatorScreenParams } from '@react-navigation/native';
 
-const {width} = Dimensions.get('window');
+const { width } = Dimensions.get('window');
 const DRAWER_WIDTH = width * 0.7;
 const MENU_ITEMS = [
-  {label: 'Profile', icon: 'account'},
-  {label: 'Settings', icon: 'cog'},
-  {label: 'List of Users', icon: 'account-group'},
+  { label: 'Profile', icon: 'account' },
+  { label: 'Settings', icon: 'cog' },
+  { label: 'List of Users', icon: 'account-group' },
 ];
 
 const DISTRIBUTOR_NAME = 'Distributor Co.';
@@ -27,12 +33,21 @@ type RootDrawerParamList = {
   AdminDashboard: undefined;
   FAQ: undefined;
   Support: undefined;
+  AddCustomer: undefined;
+  ListCustomer: undefined;
+  AddOrder: undefined;
+  ListOrder: undefined;
+  AddNotification: undefined;
+  ListNotification: undefined
+  Customer: NavigatorScreenParams<CustomerStackParamList>
 };
 
 export const AdminDashboardScreen = () => {
-  const {colors} = useTheme();
-  const navigation = useNavigation<NavigationProp<RootDrawerParamList>>();
+  const { colors } = useTheme();
+  const { users } = useAuth()
+  const navigation = useNavigation<NavigationProp<any>>();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [search, setSearch] = useState("")
   const drawerAnim = useState(new Animated.Value(-DRAWER_WIDTH))[0];
 
   const openDrawer = () => {
@@ -51,14 +66,42 @@ export const AdminDashboardScreen = () => {
     }).start(() => setDrawerOpen(false));
   };
 
+  const onSearchChange = () => {
+
+  }
+
+  const onScreenNavigation = (parentScreen: string, screen: string) => {
+    navigation.navigate(parentScreen, { screen: screen })
+    setTimeout(() => {
+      navigation.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [
+            {
+              name: parentScreen,
+              state: {
+                routes: [
+                  {
+                    name: screen
+                  }
+                ]
+              }
+            }
+          ]
+        })
+      )
+    }, 100)
+  }
+
   return (
-    <SafeAreaView style={[styles.root, {backgroundColor: colors.background}]}> 
+    <View style={[styles.root]}>
       {/* Navigation Drawer */}
       {drawerOpen && (
         <TouchableOpacity style={styles.drawerOverlay} activeOpacity={1} onPress={closeDrawer} />
       )}
-      <Animated.View style={[styles.drawer, {left: drawerAnim, backgroundColor: colors.card}]}> 
-        <View style={styles.drawerHeader}>
+      <View style={{ position: 'absolute', backgroundColor: colors.tabColor, width: SCREEN_WIDTH, height: 200, zIndex: -100 }}></View>
+      <Animated.View style={[styles.drawer, { left: drawerAnim, backgroundColor: colors.card }]}>
+        <View style={[styles.drawerHeader]}>
           <Image source={require('../assets/habito_f.jpg')} style={styles.logo} />
           <Text variant="heading" style={styles.distributor}>{DISTRIBUTOR_NAME}</Text>
         </View>
@@ -71,58 +114,61 @@ export const AdminDashboardScreen = () => {
         </View>
       </Animated.View>
       {/* Top Bar */}
-      <View style={[styles.topBar, {backgroundColor: colors.card}]}> 
+      {/* <View style={[styles.topBar, {backgroundColor: colors.card}]}> 
         <TouchableOpacity onPress={openDrawer} style={styles.hamburgerBtn}>
           <View style={[styles.hamburgerLine, {backgroundColor: colors.primary}]} />
           <View style={[styles.hamburgerLine, {backgroundColor: colors.primary}]} />
           <View style={[styles.hamburgerLine, {backgroundColor: colors.primary}]} />
         </TouchableOpacity>
         <View style={styles.centerTitle}>
-          <Text variant="heading" style={styles.appTitle}>Mk52 App</Text>
+          <Text variant="heading" style={styles.appTitle}>ME52</Text>
         </View>
         <View style={styles.profileIconWrap}>
           <ProfileIcon size={40} />
         </View>
-      </View>
+      </View> */}
       {/* Scrollable Content */}
-      <ScrollView contentContainerStyle={{paddingBottom: 32}} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ paddingLeft: 25, paddingRight: 25 }} showsVerticalScrollIndicator={false}>
         {/* Image Slider */}
         <ImageSlider />
+        <SearchInput leftIcon={true} value={search} onSearchInput={onSearchChange} placeholder='Search Users...' />
         {/* User Info Section */}
+        <MobilType onAndroid={() => { }} oniOS={() => { }} />
         <UserInfoCard
-          userName="ISRAIL"
+          // userName={users.name as string ?? "Admin"}
           totalAmount={123456}
-          stats={{active: 900, inactive: 700, blocked: 900}}
-          onUserList={() => {}}
-          onAddUser={() => {}}
+          stats={{ active: 900, inactive: 700, blocked: 900, uninstall: 200 }}
+          onUserList={() => onScreenNavigation(SCREENS.Customer, SCREENS.ListCustomer)}
+          onAddUser={() => onScreenNavigation(SCREENS.Customer, SCREENS.AddCustomer)}
         />
         {/* Key Info Section */}
         <KeyInfoCard
           totalAmount={50000}
           stats={{ unused: 120, used: 80, expiral: 10 }}
-          onManageKey={() => { /* TODO: handle manage key */ }}
-          onOrderKey={() => { /* TODO: handle order key */ }}
+          onManageKey={() => onScreenNavigation(SCREENS.Order, SCREENS.AddEditOrder)}
+          onOrderKey={() => onScreenNavigation(SCREENS.Order, SCREENS.ListOrder)}
         />
         {/* Notification Info Section */}
         <NotificationInfoCard
           totalAmount={25000}
           stats={{ marketing: 5, emi: 3 }}
-          onManageNotification={() => { /* TODO: handle manage notification */ }}
-          onAddNotification={() => { /* TODO: handle add notification */ }}
+          onManageNotification={() => onScreenNavigation(SCREENS.Notification, SCREENS.ListNotification)}
+          onAddNotification={() => onScreenNavigation(SCREENS.Notification, SCREENS.AddEditNotification)}
         />
         {/* FAQ & Support Card */}
         <FaqSupportCard
-          onFaq={() => navigation.navigate(SCREENS.FAQ)}
-          onSupport={() => navigation.navigate(SCREENS.Support)}
+          onFaq={() => navigation.navigate(SCREENS.FAQ as keyof RootDrawerParamList)}
+          onSupport={() => navigation.navigate(SCREENS.Support as keyof RootDrawerParamList)}
         />
         {/* ...other dashboard content can go here... */}
+        <Footer />
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  root: {flex: 1},
+  root: { flex: 1 },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -164,7 +210,7 @@ const styles = StyleSheet.create({
     elevation: 8,
     shadowColor: '#000',
     shadowOpacity: 0.2,
-    shadowOffset: {width: 2, height: 0},
+    shadowOffset: { width: 2, height: 0 },
     shadowRadius: 8,
   },
   drawerOverlay: {

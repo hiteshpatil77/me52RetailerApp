@@ -1,16 +1,33 @@
 import React from 'react';
-import {TouchableOpacity, Text, StyleSheet, ViewStyle, ActivityIndicator} from 'react-native';
+import {TouchableOpacity, Text, StyleSheet, ViewStyle, ActivityIndicator, Image, TextStyle} from 'react-native';
 import {useTheme} from '../theme/ThemeProvider';
+import Icon  from 'react-native-vector-icons/MaterialCommunityIcons';
+import { imageUrl } from '../utility/images';
+import Lock from "../assets/lock.svg"
+import Unlock from "../assets/unlock.svg"
 
 type ButtonProps = {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'outline';
+  variant?: 'primary' | 'secondary' | 'outline' | 'neutral' | 'outline_lighter' | 'outline_darker' | 'darker' | 'orange' | 'outline_orange';
   fullWidth?: boolean;
   loading?: boolean;
   style?: ViewStyle;
   disabled?: boolean;
+  icon?: string;
+  textStyle?: TextStyle,
+  smaller?: boolean,
+  left?: boolean
 };
+
+const BUTTON_STYLE:ViewStyle | TextStyle = {
+  borderRadius: 12,
+  paddingVertical: 10,
+  alignItems: 'center',
+  justifyContent: 'center',
+  marginVertical: 8,
+  flexDirection: 'row'
+}
 
 export const Button = ({
   title,
@@ -20,28 +37,46 @@ export const Button = ({
   loading = false,
   style,
   disabled = false,
+  icon,
+  textStyle,
+  smaller,
+  left
 }: ButtonProps) => {
   const {colors, theme} = useTheme();
   const getBg = () => {
-    if (variant === 'outline') return 'transparent';
+    if (variant === 'outline' || variant === 'outline_lighter' || variant === "outline_darker" || variant === "outline_orange") return 'transparent';
     if (theme === 'dark') return colors.primary;
+    if (variant === 'darker') return colors.darker
+    if (variant === "orange") return colors.orange
     return colors.primary;
   };
   const getTextColor = () => {
     if (variant === 'outline') return colors.primary;
     if (theme === 'dark') return '#212121';
+    if (variant === 'darker' || variant === "orange") return colors.white
+    if (variant === "outline_darker" || variant === "outline_lighter") return colors.textDarker
+    if(variant === "outline_orange") return colors.orange
     return '#212121';
   };
+  
+  const getBorderColor = () => {
+    if (variant === "outline_darker") return colors.boarderDarker
+    if (variant === "outline_lighter") return colors.borderLighter
+    if (variant === "outline_orange") return colors.orange
+    return colors.border
+  }
+  const imagepath = imageUrl[icon as keyof typeof imageUrl] || require('../assets/delete_icon.png')
+  
   return (
     <TouchableOpacity
       style={[
-        styles.button,
+        smaller ? styles.smallerBtn : styles.button,
         {
           backgroundColor: getBg(),
-          borderColor: colors.border,
-          borderWidth: variant === 'outline' ? 2 : 0,
-          width: fullWidth ? '100%' : undefined,
-          opacity: disabled ? 0.6 : 1,
+          borderColor: getBorderColor(),
+          borderWidth: variant === 'outline' || variant === 'outline_darker' || variant === 'outline_lighter' || variant === "outline_orange" ? 2 : 0,
+          width: fullWidth ? '100%' : '50%',
+          opacity: disabled ? 0.6 : 1
         },
         style,
       ]}
@@ -49,25 +84,35 @@ export const Button = ({
       onPress={onPress}
       disabled={disabled || loading}
     >
+      {(icon && left) && ( variant === "outline_orange" ? <Unlock style={{marginRight: 5}}/> : <Lock color="#F39314" style={{marginRight: 5}}/>)}
       {loading ? (
         <ActivityIndicator color={getTextColor()} />
       ) : (
-        <Text style={[styles.text, {color: getTextColor()}]}>{title}</Text>
+        <Text style={[styles.text, {color: getTextColor()}, textStyle]}>{title}</Text>
       )}
+      {(icon && !left) && <Image source={imagepath} style={[styles.icon]}/>}
     </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
   button: {
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginVertical: 8,
+    ...BUTTON_STYLE
   },
+  
+  smallerBtn: {
+    ...BUTTON_STYLE,
+    // paddingVertical: 10
+  },
+  
   text: {
     fontWeight: 'bold',
     fontSize: 16,
+    // textAlign: 'center'
   },
+  icon: {
+    marginLeft: 10,
+    width: 22,
+    height: 22
+  }
 });
